@@ -173,6 +173,7 @@ function rotateTo(o, target, instant) {
 function slots(o, W, H, desk) {
   // fixed card sizes for this state, so the ring never changes shape mid-turn
   const cw = Math.max(...o.cards.map(c => c.offsetWidth)), ch = Math.max(...o.cards.map(c => c.offsetHeight));
+  const devGap = 8 + cw * 0.04;   // extra clearance from the device: the 3D tilt pushes card edges outward
   const baseW = desk ? Math.min(380, W * 0.34) : Math.round(Math.min(150, Math.max(104, H * 0.26)));
   const ths = [...Array(o.n).keys()].map(j => (90 - j * 360 / o.n) * Math.PI / 180);
   const Rx = Math.max(0, W / 2 - cw / 2 - 4);
@@ -185,7 +186,7 @@ function slots(o, W, H, desk) {
       const dev = { x: -dw / 2, y: -dh / 2, w: dw, h: dh };
       const box = ths.map((th, j) => j === 0 ? { x: -cw / 2, y: Rf - ch / 2, w: cw, h: ch } : { x: Rx * Math.cos(th) - cw / 2, y: Ry * Math.sin(th) - ch / 2, w: cw, h: ch });
       ok = true;
-      for (let j = 1; j < o.n && ok; j++) if (hit(box[j], dev, 8)) { Ry += 4; ok = false; }
+      for (let j = 1; j < o.n && ok; j++) if (hit(box[j], dev, devGap)) { Ry += 4; ok = false; }
       for (let a = 0; a < o.n && ok; a++) for (let b = a + 1; b < o.n && ok; b++) if (hit(box[a], box[b], 8)) { if (a === 0) Rf += 4; else Ry += 4; ok = false; }
       last = { dw, dh, Ry, Rf, Rx };
       if (ok) {
@@ -204,10 +205,13 @@ function layout(o) {
   const desk = DESK.matches, key = [W, H, desk].join('|');
   if (key !== o.key) {
     const first = !o.key; o.key = key;
-    // try full-size cards first; if they can't fit around the device, switch to compact cards and stay compact
-    o.stage.classList.remove('cramped');
-    o.geo = slots(o, W, H, desk);
-    if (o.geo.cramped) { o.stage.classList.add('cramped'); o.geo = slots(o, W, H, desk); }
+    // measure both card sizes and pick one deliberately: compact cards win if full-size ones don't fit
+    // or would shrink the device noticeably more (no flip-flopping between the two)
+    o.stage.classList.remove('cramped'); const full = slots(o, W, H, desk);
+    o.stage.classList.add('cramped'); const compact = slots(o, W, H, desk);
+    const useCompact = full.cramped || (!compact.cramped && compact.dw > full.dw + 2);
+    o.stage.classList.toggle('cramped', useCompact);
+    o.geo = useCompact ? compact : full;
     if (!first && !RM.matches) { o.stage.classList.add('tween'); clearTimeout(o.tw); o.tw = setTimeout(() => o.stage.classList.remove('tween'), 460); }
   }
   const { dw, dh, Ry, Rf, Rx } = o.geo;
