@@ -24,8 +24,9 @@ button{font:inherit;color:inherit}
 .pill{min-height:44px;min-width:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--pillbg);color:var(--grey2);font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .pill[aria-current="page"],.pill.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
 .nav{position:fixed;left:0;right:0;bottom:0;height:var(--navh);display:flex;gap:6px;justify-content:center;align-items:center;border-top:1px solid var(--line);background:var(--bg);z-index:20;padding:0 8px}
+.nav .pill{flex:0 1 52px;width:52px;height:auto;aspect-ratio:1;min-width:44px;padding:0;border-radius:50%;display:grid;place-items:center;line-height:1;font-variant-numeric:tabular-nums}
 .nav .l{display:none}
-@media (min-width:1200px){.nav .s{display:none}.nav .l{display:inline}.nav{gap:8px}}
+@media (min-width:1200px){.nav .s{display:none}.nav .l{display:inline}.nav{gap:8px}.nav .pill{flex:none;width:auto;height:44px;aspect-ratio:auto;padding:0 18px;border-radius:22px}}
 
 /* screens */
 .track{position:fixed;top:var(--head);bottom:var(--navh);left:0;right:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;z-index:1}
