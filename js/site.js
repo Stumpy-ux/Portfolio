@@ -349,7 +349,28 @@ function closeViewer() {
   flip(o, true, () => { done(); o.dev.style.visibility = ''; });
 }
 $('#vBack').addEventListener('click', closeViewer);
-vToggle.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) showVersion(b.dataset.m); });
+/* Desktop ⇄ Mobile: the page eases to its new width while the old design fades out and the new one fades in. */
+let switching = false;
+async function switchVersion(mode) {
+  const c = vState.o.p.stages[vState.o.sel].centre;
+  if (switching || !c[mode] || mode === vState.mode) return;
+  if (RM.matches) return showVersion(mode);
+  switching = true;
+  const v = c[mode], pre = new Image(); pre.src = `projects/${vState.o.p.slug}/${v.src}`;
+  try { await pre.decode(); } catch (e) {}
+  const cw = vScroll.clientWidth, oldW = vFrame.getBoundingClientRect().width, newW = Math.min(mode === 'desktop' ? 1440 : 390, cw);
+  const dur = 750, top = vScroll.scrollTop, t0 = performance.now();
+  const sc = t => { const k = Math.min(1, (t - t0) / 400); vScroll.scrollTop = top * (1 - (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(sc); };
+  if (top > 0) requestAnimationFrame(sc);
+  const wa = vFrame.animate([{ width: oldW + 'px' }, { width: newW + 'px' }], { duration: dur, easing: 'cubic-bezier(.65,0,.35,1)' });
+  await vImg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-in', fill: 'forwards' }).finished;
+  const keep = vScroll.scrollTop;
+  showVersion(mode); vScroll.scrollTop = keep;
+  vImg.getAnimations().forEach(a => a.cancel());
+  vImg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' });
+  await wa.finished; switching = false;
+}
+vToggle.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) switchVersion(b.dataset.m); });
 
 /* ---------- text version ---------- */
 const textv = $('#textv');
