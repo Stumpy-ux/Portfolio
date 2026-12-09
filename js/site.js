@@ -39,12 +39,12 @@ function screenHTML(sc) {
   if (sc.id === 'home') return `<div class="home wrap">
       <img class="portrait" src="${esc(site.portrait.src)}" alt="${esc(site.portrait.alt)}">
       <div><span class="crumb">${esc(sc.crumb)}</span><h1>${esc(site.name)}</h1><p class="tag">${esc(site.tagline)}</p>
-      <p class="intro">${esc(site.intro)}</p><p class="hint"><span class="m">SWIPE →</span><span class="d">USE THE ARROWS OR → KEY</span></p></div></div>`;
+      <p class="intro">${esc(site.intro)}</p><p class="hint"><span class="m">SWIPE →</span><span class="d">SCROLL →</span></p></div></div>`;
   if (sc.p) {
     const p = sc.p;
     return `<div class="cs" data-p="${sc.i}">
       <div><span class="crumb">${esc(sc.crumb)}</span><h2>${esc(p.title)}</h2><p class="meta">${esc(p.team)} · ${esc(p.dates)}</p>
-      <p class="help"><span class="m">Tap a card to explore, or drag to turn the ring.</span><span class="d">Select a card to explore. Drag or use the arrow keys to turn the ring.</span></p></div>
+      <p class="help"><span class="m">Tap a card to explore.</span><span class="d">Select a card to explore.</span></p></div>
       <div class="stage" role="group" aria-label="${esc(p.title)} stages">
         ${p.stages.map((s, j) => `<button class="card" type="button" data-i="${j}" aria-label="Stage ${two(j + 1)}: ${esc(s.sheet_title)}"><span class="n">${two(j + 1)}</span><span class="t">${esc(s.card_title)}</span><span class="x">${esc(s.teaser)}</span></button>`).join('')}
         <button class="dev" type="button"></button><span class="base" hidden></span>
@@ -53,19 +53,19 @@ function screenHTML(sc) {
       <aside class="sheet" aria-label="Stage detail" inert></aside>
     </div>`;
   }
-  if (sc.id === 'next') return `<div class="next"><span class="crumb">${esc(sc.crumb)}</span><h2>More projects are on the way.</h2><p class="lede">New case studies will join the orbit here.</p></div>`;
+  if (sc.id === 'next') return `<div class="next"><span class="ring" aria-hidden="true"></span><span class="crumb">${esc(sc.crumb)}</span><p class="lede">The next project joins the orbit here.</p></div>`;
   if (sc.id === 'cv') {
     const c = site.cv;
     return `<div class="cv wrap"><span class="crumb">${esc(sc.crumb)}</span><h2>${esc(c.heading)}</h2>
-      ${c.entries.map(e => `<div class="ent"><span class="w">${esc(e.when.toUpperCase())}</span><h3>${esc(e.role)}</h3><p>${esc(e.text)}</p></div>`).join('')}
-      ${c.pdf ? `<a class="pill on btn" href="${esc(c.pdf)}">Download CV (PDF)</a>` : ''}</div>`;
+      <div class="ents">${c.entries.map(e => `<div class="ent"><span class="w">${esc(e.when.toUpperCase())}</span><h3>${esc(e.role)}</h3><p>${esc(e.text)}</p></div>`).join('')}</div>
+      ${c.pdf ? `<a class="cta" href="${esc(c.pdf)}">Download CV (PDF)</a>` : `<span class="cta" aria-disabled="true">Download CV (PDF)</span><p class="todo">Mock-up: the PDF is still to be added.</p>`}</div>`;
   }
   if (sc.id === 'contact') {
     const c = site.contact;
-    const link = (label, url) => url ? `<a class="pill" href="${esc(url)}">${label} →</a>` : `<span class="pill" aria-disabled="true">${label} →</span>`;
+    const link = (label, url, cls) => url ? `<a class="${cls}" href="${esc(url)}">${label} →</a>` : `<span class="${cls}" aria-disabled="true">${label} →</span>`;
     return `<div class="contact wrap"><img class="portrait" src="${esc(site.portrait.src)}" alt="">
       <span class="crumb">${esc(sc.crumb)}</span><h2>${esc(c.heading)}</h2><p class="lede">${esc(c.line)}</p>
-      <div class="links">${link('LinkedIn profile', c.linkedin)}${link('Email', c.email ? 'mailto:' + c.email : '')}</div>
+      <div class="links">${link('LinkedIn profile', c.linkedin, 'cta')}${link('Email', c.email ? 'mailto:' + c.email : '', 'cta2')}</div>
       ${c.email ? `<p class="todo">${esc(c.email)}</p>` : ''}${!c.linkedin || !c.email ? '<p class="todo">Mock-up: links still to be added.</p>' : ''}</div>`;
   }
   return '';
