@@ -154,7 +154,7 @@ html[data-theme="paper"] .theme .sun,html:not([data-theme="paper"]) .theme .moon
 html[data-theme="paper"]{
   --bg:#F4F2ED;--ink:#0B0B0B;--grey:#3A3835;--grey2:#1A1A1A;--line:#6E6A63;--pillbg:#FBFAF7;
   --card:#FFFDF8;--far:#ECE9E2;--near:#F7F5F0;--cardink:#0B0B0B;--cardsub:#2A2826;
-  --redOnDark:#C81E15;--wipeA:#0B0B0B;--wipeB:#C81E15;color-scheme:light}
+  --redOnDark:#C81E15;--wipeA:#C81E15;--wipeB:#0B0B0B;color-scheme:light}
 html[data-theme="paper"] body::before{box-shadow:inset 0 0 70px rgba(70,50,25,.16)}
 html[data-theme="paper"] .top,html[data-theme="paper"] .nav{border-color:#0B0B0B}
 html[data-theme="paper"] .card{border:1.5px solid #8C877E;box-shadow:none}
@@ -171,7 +171,7 @@ html[data-theme="paper"] .pill[aria-current="page"],html[data-theme="paper"] .pi
 html[data-theme="paper"] .portrait{border:3px solid #0B0B0B}
 
 /* WOW: ink wipe between screens, 3D ring */
-.wipe{position:fixed;top:var(--head);bottom:var(--navh);left:0;z-index:15;pointer-events:none;will-change:transform}
+.wipe{position:fixed;top:calc(var(--head) + 28vh);height:34px;left:0;z-index:15;pointer-events:none;will-change:transform,opacity}
 .wipe[hidden]{display:none}
 .wipe svg{width:100%;height:100%;display:block}
 .card{transform-origin:50% 50%;backface-visibility:hidden}

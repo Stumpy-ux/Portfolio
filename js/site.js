@@ -74,59 +74,33 @@ function screenHTML(sc) {
 /* ---------- navigation ---------- */
 const current = () => Math.round(track.scrollLeft / track.clientWidth);
 let navRaf = 0;
-/* Ink wipe: a marker stroke sweeps across, the screen changes under it, and it sweeps off. */
+/* Ink stroke: screens slide as before, and a single marker stroke flicks across with them. Restrained on purpose. */
 const wipe = $('#wipe');
-(function drawWipe() {
-  // a rough brush band with dry-brush tails, drawn once (fixed seed so it looks the same every time)
-  let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const L = 520, R = 1680, rows = 90, band = [], tails = [];
-  const edge = i => (Math.sin(i * .9) * 18 + Math.sin(i * 2.7) * 10 + (r() - .5) * 46);
-  for (let i = 0; i <= rows; i++) band.push([R + edge(i), i * 1000 / rows]);
-  for (let i = rows; i >= 0; i--) band.push([L + edge(i + 40), i * 1000 / rows]);
-  // dry-brush bristles: thin tapered strokes trailing off both ends of the band
-  const bristle = (x, y, len, h, dir) => {
-    const tip = x + dir * len, mid = x + dir * len * .55, w = (r() - .5) * 14;
-    return `<path d="M${x} ${y - h / 2} Q ${mid} ${y - h / 2 + w}, ${tip} ${y + w * .6} Q ${mid} ${y + h / 2 + w}, ${x} ${y + h / 2} Z"/>`;
-  };
-  for (let i = 0; i < 70; i++) {
-    tails.push(bristle(R - 30, r() * 1000, 80 + r() ** 1.6 * 420, 3 + r() * 16, 1));
-    tails.push(bristle(L + 30, r() * 1000, 60 + r() ** 1.8 * 300, 3 + r() * 14, -1));
-  }
-  const streak = (y, h, x0, x1) => `<path d="M${x0} ${y} C ${x0 + 300} ${y - 18}, ${x1 - 300} ${y + 22}, ${x1} ${y}" stroke-width="${h}" stroke-linecap="round" fill="none"/>`;
-  wipe.innerHTML = `<svg viewBox="0 0 2200 1000" preserveAspectRatio="none" aria-hidden="true">
-    <g fill="var(--wipeA)"><path d="M${band.map(p => p.map(n => n.toFixed(1)).join(' ')).join(' L')} Z"/>${tails.join('')}</g>
-    <g stroke="var(--wipeB)">${streak(300, 26, 560, 1900)}${streak(640, 14, 420, 1720)}${streak(820, 8, 700, 2050)}</g></svg>`;
-})();
-let wiping = false;
-function inkWipe(dir, swap) {
-  wiping = true; wipe.hidden = false;
-  const vw = innerWidth, W = vw * 2.2, t0 = performance.now(), dur = 950;
-  wipe.style.width = W + 'px';
-  const startX = -W * (1680 + 260) / 2200, endX = vw - W * (520 - 260) / 2200;   // fully off-screen left → fully off right
-  let swapped = false;
-  const step = t => {
-    const p = Math.min(1, (t - t0) / dur), e = p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
-    const x = startX + (endX - startX) * e;
-    wipe.style.transform = dir > 0 ? `translateX(${x}px)` : `translateX(${vw - x - W}px) scaleX(-1)`;
-    if (!swapped && p >= .5) { swapped = true; swap(); }
-    if (p < 1) requestAnimationFrame(step); else { wipe.hidden = true; wiping = false; }
-  };
-  requestAnimationFrame(step);
-}
+wipe.innerHTML = `<svg viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M6 34 C 180 22, 420 30, 640 24 S 900 18, 996 22 L 996 27 C 900 28, 760 34, 640 33 S 200 40, 4 38 Z" fill="var(--wipeA)"/>
+  <path d="M40 31 C 300 26, 600 29, 990 21" stroke="var(--wipeA)" stroke-width="1.5" fill="none" opacity=".6"/></svg>`;
 function go(k) {
   k = Math.max(0, Math.min(screens.length - 1, k));
+  setActive(k);
   const from = track.scrollLeft, to = k * track.clientWidth;
   cancelAnimationFrame(navRaf);
-  if (Math.abs(to - from) < 2) { setActive(k); return; }
-  if (RM.matches) { setActive(k); track.scrollLeft = to; return; }
-  if (wiping) return;
-  setActive(k);
-  inkWipe(to > from ? 1 : -1, () => {
-    track.style.scrollSnapType = 'none'; track.style.scrollBehavior = 'auto';
-    track.scrollLeft = to;
-    requestAnimationFrame(() => { track.style.scrollSnapType = ''; track.style.scrollBehavior = ''; });
-  });
-  return;
+  if (RM.matches || Math.abs(to - from) < 2) { track.scrollLeft = to; return; }
+  const dir = to > from ? 1 : -1, vw = innerWidth;
+  const dur = Math.min(1000, 700 + Math.abs(to - from) / track.clientWidth * 100), t0 = performance.now();
+  track.style.scrollSnapType = 'none'; track.style.scrollBehavior = 'auto';
+  wipe.hidden = false; wipe.style.width = vw * .7 + 'px';
+  const step = t => {
+    const p = Math.min(1, (t - t0) / dur), e = p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
+    track.scrollLeft = from + (to - from) * e;
+    // the stroke draws in from the leading edge, crosses, and lifts off
+    const sx = dir > 0 ? vw - (vw * 1.7) * e : -vw * .7 + (vw * 1.7) * e;
+    const clip = p < .5 ? (1 - p * 2) * 100 : 0, lift = p > .7 ? (p - .7) / .3 : 0;
+    wipe.style.transform = `translateX(${sx}px)` + (dir < 0 ? ' scaleX(-1)' : '');
+    wipe.style.clipPath = `inset(0 0 0 ${clip}%)`; wipe.style.opacity = 1 - lift;
+    if (p < 1) navRaf = requestAnimationFrame(step);
+    else { track.style.scrollSnapType = ''; track.style.scrollBehavior = ''; wipe.hidden = true; }
+  };
+  navRaf = requestAnimationFrame(step);
 }
 function setActive(k) {
   nav.querySelectorAll('[data-go]').forEach(b => {
