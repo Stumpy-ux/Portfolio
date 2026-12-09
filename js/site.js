@@ -74,29 +74,41 @@ function screenHTML(sc) {
 /* ---------- navigation ---------- */
 const current = () => Math.round(track.scrollLeft / track.clientWidth);
 let navRaf = 0;
-/* Ink stroke: screens slide as before, and a single marker stroke flicks across with them. Restrained on purpose. */
+/* Ink strokes: screens slide, and a few marker strokes flick across with them at slightly different speeds. */
 const wipe = $('#wipe');
-wipe.innerHTML = `<svg viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M6 34 C 180 22, 420 30, 640 24 S 900 18, 996 22 L 996 27 C 900 28, 760 34, 640 33 S 200 40, 4 38 Z" fill="var(--wipeA)"/>
+const STROKES = [   // top (% of the screen area), thickness (px), length (× screen width), start delay (0–1 of the move), opacity
+  { top: 22, h: 46, len: .7, lag: 0, op: 1 },
+  { top: 47, h: 24, len: .5, lag: .1, op: .85 },
+  { top: 64, h: 36, len: .6, lag: .05, op: .95 },
+  { top: 83, h: 18, len: .4, lag: .16, op: .8 }];
+const strokeSvg = (i) => `<svg viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M6 ${34 - i} C 180 ${22 + i * 2}, 420 30, 640 ${24 + i} S 900 18, 996 22 L 996 27 C 900 28, 760 ${34 - i}, 640 33 S 200 40, 4 38 Z" fill="var(--wipeA)"/>
   <path d="M40 31 C 300 26, 600 29, 990 21" stroke="var(--wipeA)" stroke-width="1.5" fill="none" opacity=".6"/></svg>`;
+wipe.innerHTML = STROKES.map((k, i) => `<span class="ink" style="top:${k.top}%;height:${k.h}px">${strokeSvg(i)}</span>`).join('');
+const inks = [...wipe.querySelectorAll('.ink')];
+const ease = p => p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
 function go(k) {
   k = Math.max(0, Math.min(screens.length - 1, k));
   setActive(k);
   const from = track.scrollLeft, to = k * track.clientWidth;
   cancelAnimationFrame(navRaf);
   if (RM.matches || Math.abs(to - from) < 2) { track.scrollLeft = to; return; }
-  const dir = to > from ? 1 : -1, vw = innerWidth;
-  const dur = Math.min(1000, 700 + Math.abs(to - from) / track.clientWidth * 100), t0 = performance.now();
+  const dir = to > from ? 1 : -1, vw = innerWidth, steps = Math.abs(to - from) / track.clientWidth;
+  const dur = Math.min(1900, 950 + (steps - 1) * 300), t0 = performance.now();   // one screen ≈ 0.95 s; Home → LinkedIn ≈ 1.85 s
   track.style.scrollSnapType = 'none'; track.style.scrollBehavior = 'auto';
-  wipe.hidden = false; wipe.style.width = vw * .7 + 'px';
+  wipe.hidden = false;
+  inks.forEach((el, i) => { el.style.width = vw * STROKES[i].len + 'px'; });
   const step = t => {
-    const p = Math.min(1, (t - t0) / dur), e = p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
-    track.scrollLeft = from + (to - from) * e;
-    // the stroke draws in from the leading edge, crosses, and lifts off
-    const sx = dir > 0 ? vw - (vw * 1.7) * e : -vw * .7 + (vw * 1.7) * e;
-    const clip = p < .5 ? (1 - p * 2) * 100 : 0, lift = p > .7 ? (p - .7) / .3 : 0;
-    wipe.style.transform = `translateX(${sx}px)` + (dir < 0 ? ' scaleX(-1)' : '');
-    wipe.style.clipPath = `inset(0 0 0 ${clip}%)`; wipe.style.opacity = 1 - lift;
+    const p = Math.min(1, (t - t0) / dur);
+    track.scrollLeft = from + (to - from) * ease(p);
+    inks.forEach((el, i) => {
+      // each stroke draws in from the leading edge, crosses and lifts off, a little out of step with the others
+      const S = STROKES[i], q = Math.max(0, Math.min(1, (p - S.lag) / (1 - S.lag))), e = ease(q), L = vw * S.len;
+      const x = dir > 0 ? vw - (vw + L) * e : -L + (vw + L) * e;
+      el.style.transform = `translateX(${x}px)` + (dir < 0 ? ' scaleX(-1)' : '');
+      el.style.clipPath = `inset(0 0 0 ${q < .5 ? (1 - q * 2) * 100 : 0}%)`;
+      el.style.opacity = S.op * (q > .7 ? 1 - (q - .7) / .3 : 1);
+    });
     if (p < 1) navRaf = requestAnimationFrame(step);
     else { track.style.scrollSnapType = ''; track.style.scrollBehavior = ''; wipe.hidden = true; }
   };
@@ -120,7 +132,7 @@ track.addEventListener('wheel', e => {
   if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
   const scr = e.target.closest('.screen'); if (scr && scr.scrollHeight > scr.clientHeight + 4) return;
   if (e.target.closest('.sheet')) return;
-  e.preventDefault(); const now = Date.now(); if (now < wheelLock) return; wheelLock = now + 800;
+  e.preventDefault(); const now = Date.now(); if (now < wheelLock) return; wheelLock = now + 1000;
   go(current() + (e.deltaY > 0 ? 1 : -1));
 }, { passive: false });
 document.addEventListener('keydown', e => {
