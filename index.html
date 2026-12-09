@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iain O’Donnell · Portfolio</title>
+<meta name="description" content="Portfolio of Iain O’Donnell: operations professional moving into Business Analysis and UX. Case study: Z Energy station locator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@700&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <span class="brand" id="brand">IAIN O’DONNELL</span>
+  <button class="pill" id="textBtn" type="button">Text version</button>
+</header>
+
+<main id="main" class="track" tabindex="-1" aria-label="Portfolio screens"></main>
+
+<nav class="nav" id="nav" aria-label="Screens"></nav>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Full-size screen" hidden>
+  <div class="vbar">
+    <button class="pill" id="vBack" type="button">← Back</button>
+    <div class="toggle" id="vToggle" role="group" aria-label="Version"></div>
+    <span class="vlabel" id="vLabel"></span>
+  </div>
+  <div class="vscroll" id="vScroll"><img id="vImg" alt=""></div>
+</div>
+
+<div class="textv" id="textv" role="dialog" aria-modal="true" aria-label="Text version" hidden>
+  <div class="textv-in" id="textvIn"></div>
+</div>
+
+<noscript><p class="nojs">This portfolio needs JavaScript for its interactive layout.</p></noscript>
+<script src="js/site.js"></script>
+</body>
+</html>
