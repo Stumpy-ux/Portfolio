@@ -304,25 +304,46 @@ function showVersion(mode) {
   vScroll.classList.toggle('desk', vState.mode === 'desktop'); vScroll.scrollTop = 0;
   vToggle.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.m === vState.mode); b.setAttribute('aria-pressed', b.dataset.m === vState.mode); });
 }
-function openViewer(o) {
+/* The device's own screen grows out to become the full page (and shrinks back in on close). */
+const vBar = viewer.querySelector('.vbar');
+function screenRect(o) { const im = o.dev.querySelector('img'); return im ? im.getBoundingClientRect() : o.dev.getBoundingClientRect(); }
+function flip(from, to, img, reverse, done) {
+  // from: device screen rect; to: the image's rect in the viewer. The image is scaled to the device
+  // screen's width and cropped to its height, exactly as the device shows it, then grown to full size.
+  const s = from.width / to.width, dx = from.left - to.left, dy = from.top - to.top;
+  const clipB = Math.max(0, to.height - from.height / s), rr = 12 / s;
+  const small = { transform: `translate(${dx}px,${dy}px) scale(${s})`, clipPath: `inset(0px 0px ${clipB}px 0px round ${rr}px)` };
+  const big = { transform: 'none', clipPath: `inset(0px 0px 0px 0px round 0px)` };
+  const bg = getComputedStyle(document.body).backgroundColor;
+  const opts = { duration: reverse ? 480 : 640, easing: reverse ? 'cubic-bezier(.5,0,.75,0)' : 'cubic-bezier(.16,1,.3,1)', fill: 'both' };
+  img.style.transformOrigin = '0 0';
+  const a = img.animate(reverse ? [big, small] : [small, big], opts);
+  viewer.animate(reverse ? [{ backgroundColor: bg }, { backgroundColor: 'rgba(0,0,0,0)' }] : [{ backgroundColor: 'rgba(0,0,0,0)' }, { backgroundColor: bg }],
+    { duration: reverse ? 420 : 380, easing: 'ease', fill: 'both' });
+  vBar.animate(reverse ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0, transform: 'translateY(-12px)' }, { opacity: 1, transform: 'none' }],
+    { duration: reverse ? 200 : 300, delay: reverse ? 0 : 320, easing: 'ease-out', fill: 'both' });
+  a.onfinish = () => { img.getAnimations().forEach(x => x.cancel()); viewer.getAnimations().forEach(x => x.cancel()); vBar.getAnimations().forEach(x => x.cancel()); done && done(); };
+}
+async function openViewer(o) {
   const c = o.p.stages[o.sel].centre; if (!c) return;
   vState = { o };
   vToggle.innerHTML = DESK.matches && c.desktop ? ['desktop', 'mobile'].map(m => `<button class="pill" type="button" data-m="${m}">${m === 'desktop' ? 'Desktop' : 'Mobile'}</button>`).join('') : '';
   $('#vLabel').textContent = o.p.device_label;
   showVersion(DESK.matches && c.desktop ? 'desktop' : 'mobile');
+  try { await vImg.decode(); } catch (e) {}
+  const from = screenRect(o);
   viewer.hidden = false;
-  const r = o.dev.getBoundingClientRect();
-  if (!RM.matches) viewer.animate([
-    { clipPath: `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 18px)` },
-    { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 520, easing: 'cubic-bezier(.2,.7,.2,1)' });
-  $('#vBack').focus();
+  $('#vBack').focus({ preventScroll: true });
+  if (RM.matches) return;
+  const devImg = o.dev.querySelector('img'); if (devImg) devImg.style.visibility = 'hidden';
+  flip(from, vImg.getBoundingClientRect(), vImg, false, () => { if (devImg) devImg.style.visibility = ''; });
 }
 function closeViewer() {
-  if (!vState) return; const o = vState.o, r = o.dev.getBoundingClientRect();
-  const done = () => { viewer.hidden = true; o.dev.focus({ preventScroll: true }); vState = null; };
+  if (!vState) return; const o = vState.o;
+  const done = () => { viewer.hidden = true; vScroll.scrollTop = 0; o.dev.focus({ preventScroll: true }); vState = null; };
   if (RM.matches) return done();
-  viewer.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' },
-    { clipPath: `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 18px)` }], { duration: 420, easing: 'ease-in' }).onfinish = done;
+  const devImg = o.dev.querySelector('img'); if (devImg) devImg.style.visibility = 'hidden';
+  flip(screenRect(o), vImg.getBoundingClientRect(), vImg, true, () => { done(); if (devImg) devImg.style.visibility = ''; });
 }
 $('#vBack').addEventListener('click', closeViewer);
 vToggle.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) showVersion(b.dataset.m); });
