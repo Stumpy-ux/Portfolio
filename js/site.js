@@ -318,14 +318,14 @@ function flip(o, reverse, done) {
   const imgSmall = { clipPath: `inset(0px 0px ${clipB}px 0px round ${rIn / s}px)` }, imgBig = { clipPath: 'inset(0px 0px 0px 0px round 0px)' };
   const bzSmall = { height: screenH + 'px', borderRadius: rIn / s + 'px', boxShadow: `0 0 0 ${pad / s}px #000, 0 0 0 ${(pad + 2) / s}px ${red}` };
   const bzBig = { height: to.height + 'px', borderRadius: '0px', boxShadow: `0 0 0 0px #000, 0 0 0 0px ${red}` };
-  const opts = { duration: reverse ? 520 : 720, easing: reverse ? 'cubic-bezier(.55,0,.7,.2)' : 'cubic-bezier(.2,.85,.25,1)', fill: 'both' };
+  const opts = { duration: reverse ? 850 : 1150, easing: reverse ? 'cubic-bezier(.5,0,.4,1)' : 'cubic-bezier(.45,.05,.2,1)', fill: 'both' };
   const bg = getComputedStyle(document.body).backgroundColor;
   vFrame.style.transformOrigin = '0 0';
   const k = (x, y) => reverse ? [y, x] : [x, y];
   const anims = [vFrame.animate(k(small, big), opts), vImg.animate(k(imgSmall, imgBig), opts), vBezel.animate(k(bzSmall, bzBig), opts),
-    viewer.animate(k({ backgroundColor: 'rgba(0,0,0,0)' }, { backgroundColor: bg }), { duration: reverse ? 460 : 420, easing: 'ease', fill: 'both' }),
+    viewer.animate(k({ backgroundColor: 'rgba(0,0,0,0)' }, { backgroundColor: bg }), { duration: reverse ? 700 : 650, easing: 'ease', fill: 'both' }),
     vBar.animate(reverse ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0, transform: 'translateY(-12px)' }, { opacity: 1, transform: 'none' }],
-      { duration: reverse ? 180 : 300, delay: reverse ? 0 : 420, easing: 'ease-out', fill: 'both' })];
+      { duration: reverse ? 250 : 350, delay: reverse ? 0 : 800, easing: 'ease-out', fill: 'both' })];
   anims[0].onfinish = () => { done && done(); anims.forEach(x => x.cancel()); };
 }
 async function openViewer(o) {
