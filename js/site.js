@@ -74,20 +74,59 @@ function screenHTML(sc) {
 /* ---------- navigation ---------- */
 const current = () => Math.round(track.scrollLeft / track.clientWidth);
 let navRaf = 0;
-function go(k) {
-  k = Math.max(0, Math.min(screens.length - 1, k));
-  setActive(k);
-  const from = track.scrollLeft, to = k * track.clientWidth;
-  cancelAnimationFrame(navRaf);
-  if (RM.matches || Math.abs(to - from) < 2) { track.scrollLeft = to; return; }
-  const dur = Math.min(1100, 650 + Math.abs(to - from) / track.clientWidth * 150), t0 = performance.now();
-  track.style.scrollSnapType = 'none'; track.style.scrollBehavior = 'auto';
+/* Ink wipe: a marker stroke sweeps across, the screen changes under it, and it sweeps off. */
+const wipe = $('#wipe');
+(function drawWipe() {
+  // a rough brush band with dry-brush tails, drawn once (fixed seed so it looks the same every time)
+  let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const L = 520, R = 1680, rows = 90, band = [], tails = [];
+  const edge = i => (Math.sin(i * .9) * 18 + Math.sin(i * 2.7) * 10 + (r() - .5) * 46);
+  for (let i = 0; i <= rows; i++) band.push([R + edge(i), i * 1000 / rows]);
+  for (let i = rows; i >= 0; i--) band.push([L + edge(i + 40), i * 1000 / rows]);
+  // dry-brush bristles: thin tapered strokes trailing off both ends of the band
+  const bristle = (x, y, len, h, dir) => {
+    const tip = x + dir * len, mid = x + dir * len * .55, w = (r() - .5) * 14;
+    return `<path d="M${x} ${y - h / 2} Q ${mid} ${y - h / 2 + w}, ${tip} ${y + w * .6} Q ${mid} ${y + h / 2 + w}, ${x} ${y + h / 2} Z"/>`;
+  };
+  for (let i = 0; i < 70; i++) {
+    tails.push(bristle(R - 30, r() * 1000, 80 + r() ** 1.6 * 420, 3 + r() * 16, 1));
+    tails.push(bristle(L + 30, r() * 1000, 60 + r() ** 1.8 * 300, 3 + r() * 14, -1));
+  }
+  const streak = (y, h, x0, x1) => `<path d="M${x0} ${y} C ${x0 + 300} ${y - 18}, ${x1 - 300} ${y + 22}, ${x1} ${y}" stroke-width="${h}" stroke-linecap="round" fill="none"/>`;
+  wipe.innerHTML = `<svg viewBox="0 0 2200 1000" preserveAspectRatio="none" aria-hidden="true">
+    <g fill="var(--wipeA)"><path d="M${band.map(p => p.map(n => n.toFixed(1)).join(' ')).join(' L')} Z"/>${tails.join('')}</g>
+    <g stroke="var(--wipeB)">${streak(300, 26, 560, 1900)}${streak(640, 14, 420, 1720)}${streak(820, 8, 700, 2050)}</g></svg>`;
+})();
+let wiping = false;
+function inkWipe(dir, swap) {
+  wiping = true; wipe.hidden = false;
+  const vw = innerWidth, W = vw * 2.2, t0 = performance.now(), dur = 950;
+  wipe.style.width = W + 'px';
+  const startX = -W * (1680 + 260) / 2200, endX = vw - W * (520 - 260) / 2200;   // fully off-screen left → fully off right
+  let swapped = false;
   const step = t => {
     const p = Math.min(1, (t - t0) / dur), e = p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
-    track.scrollLeft = from + (to - from) * e;
-    if (p < 1) navRaf = requestAnimationFrame(step); else { track.style.scrollSnapType = ''; track.style.scrollBehavior = ''; }
+    const x = startX + (endX - startX) * e;
+    wipe.style.transform = dir > 0 ? `translateX(${x}px)` : `translateX(${vw - x - W}px) scaleX(-1)`;
+    if (!swapped && p >= .5) { swapped = true; swap(); }
+    if (p < 1) requestAnimationFrame(step); else { wipe.hidden = true; wiping = false; }
   };
-  navRaf = requestAnimationFrame(step);
+  requestAnimationFrame(step);
+}
+function go(k) {
+  k = Math.max(0, Math.min(screens.length - 1, k));
+  const from = track.scrollLeft, to = k * track.clientWidth;
+  cancelAnimationFrame(navRaf);
+  if (Math.abs(to - from) < 2) { setActive(k); return; }
+  if (RM.matches) { setActive(k); track.scrollLeft = to; return; }
+  if (wiping) return;
+  setActive(k);
+  inkWipe(to > from ? 1 : -1, () => {
+    track.style.scrollSnapType = 'none'; track.style.scrollBehavior = 'auto';
+    track.scrollLeft = to;
+    requestAnimationFrame(() => { track.style.scrollSnapType = ''; track.style.scrollBehavior = ''; });
+  });
+  return;
 }
 function setActive(k) {
   nav.querySelectorAll('[data-go]').forEach(b => {
@@ -200,6 +239,9 @@ function layout(o) {
   const rad = th => { const s = Math.sin(th); return s > 0 ? Rf + (Ry - Rf) * (1 - s ** 6) : Ry; };
   Object.assign(o.dev.style, { width: dw + 'px', height: dh + 'px', left: (cx - dw / 2) + 'px', top: (cy - dh / 2) + 'px', zIndex: 3, padding: desk ? '10px' : '6px' });
   o.dev.style.setProperty('--dw', dw + 'px');
+  // the device swings with the ring as it turns, then settles square on
+  const off = o.pos - Math.round(o.pos);
+  o.dev.style.transform = RM.matches ? '' : `rotateY(${off * -36}deg) rotateX(${Math.abs(off) * 8}deg)`;
   o.dev.classList.toggle('laptop', desk); o.dev.classList.toggle('tiny', dw < 80);
   o.base.hidden = !desk;
   if (desk) Object.assign(o.base.style, { width: dw * 1.12 + 'px', left: cx - dw * 0.56 + 'px', top: cy + dh / 2 + 'px' });
@@ -210,7 +252,9 @@ function layout(o) {
     let x = cx + Rx * Math.cos(th) - w / 2, y = cy + r * Math.sin(th) - h / 2;
     x = Math.max(2, Math.min(W - w - 2, x)); y = Math.max(2, Math.min(H - h - 2, y));
     const front = j < 0.5 || j > o.n - 0.5, s = Math.sin(th);
-    c.style.transform = `translate(${x}px,${y}px)`;
+    // 3D: cards nearer the front are larger; side cards turn to face outward; depth eases with the turn
+    const depth = (s + 1) / 2, sc = 0.88 + 0.12 * depth, ry = -Math.cos(th) * 34, rx = (0.5 - depth) * 24;
+    c.style.transform = `translate(${x}px,${y}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc})`;
     c.style.zIndex = front ? 6 : (s > 0.1 ? 4 : 1);
     c.classList.toggle('front', front);
     c.style.background = front ? '' : (s < 0 ? 'var(--far)' : 'var(--near)');
