@@ -204,8 +204,10 @@ function layout(o) {
   const desk = DESK.matches, key = [W, H, desk].join('|');
   if (key !== o.key) {
     const first = !o.key; o.key = key;
+    // try full-size cards first; if they can't fit around the device, switch to compact cards and stay compact
+    o.stage.classList.remove('cramped');
     o.geo = slots(o, W, H, desk);
-    if (o.geo.cramped !== o.stage.classList.contains('cramped')) { o.stage.classList.toggle('cramped', o.geo.cramped); o.geo = slots(o, W, H, desk); }
+    if (o.geo.cramped) { o.stage.classList.add('cramped'); o.geo = slots(o, W, H, desk); }
     if (!first && !RM.matches) { o.stage.classList.add('tween'); clearTimeout(o.tw); o.tw = setTimeout(() => o.stage.classList.remove('tween'), 460); }
   }
   const { dw, dh, Ry, Rf, Rx } = o.geo;
