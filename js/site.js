@@ -66,7 +66,7 @@ function screenHTML(sc) {
     return `<div class="contact wrap"><img class="portrait" src="${esc(site.portrait.src)}" alt="">
       <span class="crumb">${esc(sc.crumb)}</span><h2>${esc(c.heading)}</h2><p class="lede">${esc(c.line)}</p>
       <div class="links">${link('LinkedIn profile', c.linkedin, 'cta')}${link('Email', c.email ? 'mailto:' + c.email : '', 'cta2')}</div>
-      ${c.email ? `<p class="todo">${esc(c.email)}</p>` : ''}${!c.linkedin || !c.email ? '<p class="todo">Mock-up: links still to be added.</p>' : ''}</div>`;
+      ${c.email ? `<p class="todo">${esc(c.email)}</p>` : ''}${!c.linkedin && !c.email ? '<p class="todo">Mock-up: links still to be added.</p>' : !c.email ? '<p class="todo">Mock-up: email still to be added.</p>' : !c.linkedin ? '<p class="todo">Mock-up: LinkedIn still to be added.</p>' : ''}</div>`;
   }
   return '';
 }
