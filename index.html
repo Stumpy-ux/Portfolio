@@ -4,18 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Iain O’Donnell · Portfolio</title>
-<meta name="claude:search" content="A dark, comic-style personal portfolio site with sideways screens for home, a case study, CV and contact. The case study shows project stages as cards orbiting a phone or laptop; selecting a card opens its detail, and tapping the device grows the screen design to full size. Black, white and red graphic-novel look.">
+<meta name="claude:search" content="A comic-style personal portfolio site (dark mode and a light "paper" mode) with sideways screens for home, a case study, CV and contact. The case study shows project stages as cards orbiting a phone or laptop; selecting a card opens its detail, and tapping the device grows the screen design to full size. Black, white and red graphic-novel look.">
 <meta name="description" content="Portfolio of Iain O’Donnell: operations professional moving into Business Analysis and UX. Case study: Z Energy station locator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="preload" href="fonts/permanent-marker.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#0B0B0B">
+<script>
+/* Theme before first paint: saved choice, else the device setting. */
+(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}
+if(t!=='paper'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'paper':'dark';
+document.documentElement.dataset.theme=t;
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='paper'?'#F4F2ED':'#0B0B0B';})();
+</script>
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <span class="brand" id="brand">IAIN O’DONNELL</span>
-  <button class="pill" id="textBtn" type="button">Text version</button>
+  <div class="tools">
+    <button class="pill theme" id="themeBtn" type="button" aria-label="Paper mode" aria-pressed="false">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+    </button>
+    <button class="pill" id="textBtn" type="button">Text version</button>
+  </div>
 </header>
 
 <main id="main" class="track" tabindex="-1" aria-label="Portfolio screens"></main>

@@ -214,6 +214,7 @@ function layout(o) {
     c.style.zIndex = front ? 6 : (s > 0.1 ? 4 : 1);
     c.classList.toggle('front', front);
     c.style.background = front ? '' : (s < 0 ? 'var(--far)' : 'var(--near)');
+    c.dataset.depth = front ? 'front' : (s < 0 ? 'far' : 'near');
   });
 }
 function drag(o) {
@@ -319,6 +320,22 @@ function buildText() {
 function openText() { textv.hidden = false; textv.scrollTop = 0; $('#tBack').focus(); }
 function closeText() { textv.hidden = true; $('#textBtn').focus(); }
 $('#textBtn').addEventListener('click', openText);
+
+/* Theme toggle: dark ⇄ paper. Saved per device; otherwise follows the device setting. */
+const themeBtn = $('#themeBtn');
+function setTheme(t, save) {
+  document.documentElement.dataset.theme = t;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = t === 'paper' ? '#F4F2ED' : '#0B0B0B';
+  themeBtn.setAttribute('aria-pressed', t === 'paper');
+  if (save) { try { localStorage.setItem('theme', t); } catch (e) {} }
+}
+setTheme(document.documentElement.dataset.theme || 'dark', false);
+themeBtn.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'paper' ? 'dark' : 'paper', true));
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {
+  let saved = null; try { saved = localStorage.getItem('theme'); } catch (x) {}
+  if (!saved) setTheme(e.matches ? 'paper' : 'dark', false);
+});
 
 boot();
 }
