@@ -74,18 +74,43 @@ function screenHTML(sc) {
 /* ---------- navigation ---------- */
 const current = () => Math.round(track.scrollLeft / track.clientWidth);
 let navRaf = 0;
+/* Ink strokes: screens slide, and a few marker strokes flick across with them at slightly different speeds. */
+const wipe = $('#wipe');
+const STROKES = [   // top (% of the screen area), thickness (px), length (× screen width), start delay (0–1 of the move), opacity
+  { top: 22, h: 46, len: .7, lag: 0, op: 1 },
+  { top: 47, h: 24, len: .5, lag: .1, op: .85 },
+  { top: 64, h: 36, len: .6, lag: .05, op: .95 },
+  { top: 83, h: 18, len: .4, lag: .16, op: .8 }];
+const strokeSvg = (i) => `<svg viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M6 ${34 - i} C 180 ${22 + i * 2}, 420 30, 640 ${24 + i} S 900 18, 996 22 L 996 27 C 900 28, 760 ${34 - i}, 640 33 S 200 40, 4 38 Z" fill="var(--wipeA)"/>
+  <path d="M40 31 C 300 26, 600 29, 990 21" stroke="var(--wipeA)" stroke-width="1.5" fill="none" opacity=".6"/></svg>`;
+wipe.innerHTML = STROKES.map((k, i) => `<span class="ink" style="top:${k.top}%;height:${k.h}px">${strokeSvg(i)}</span>`).join('');
+const inks = [...wipe.querySelectorAll('.ink')];
+const ease = p => p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
 function go(k) {
   k = Math.max(0, Math.min(screens.length - 1, k));
   setActive(k);
   const from = track.scrollLeft, to = k * track.clientWidth;
   cancelAnimationFrame(navRaf);
   if (RM.matches || Math.abs(to - from) < 2) { track.scrollLeft = to; return; }
-  const dur = Math.min(1100, 650 + Math.abs(to - from) / track.clientWidth * 150), t0 = performance.now();
+  const dir = to > from ? 1 : -1, vw = innerWidth, steps = Math.abs(to - from) / track.clientWidth;
+  const dur = Math.min(1900, 950 + (steps - 1) * 300), t0 = performance.now();   // one screen ≈ 0.95 s; Home → LinkedIn ≈ 1.85 s
   track.style.scrollSnapType = 'none'; track.style.scrollBehavior = 'auto';
+  wipe.hidden = false;
+  inks.forEach((el, i) => { el.style.width = vw * STROKES[i].len + 'px'; });
   const step = t => {
-    const p = Math.min(1, (t - t0) / dur), e = p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
-    track.scrollLeft = from + (to - from) * e;
-    if (p < 1) navRaf = requestAnimationFrame(step); else { track.style.scrollSnapType = ''; track.style.scrollBehavior = ''; }
+    const p = Math.min(1, (t - t0) / dur);
+    track.scrollLeft = from + (to - from) * ease(p);
+    inks.forEach((el, i) => {
+      // each stroke draws in from the leading edge, crosses and lifts off, a little out of step with the others
+      const S = STROKES[i], q = Math.max(0, Math.min(1, (p - S.lag) / (1 - S.lag))), e = ease(q), L = vw * S.len;
+      const x = dir > 0 ? vw - (vw + L) * e : -L + (vw + L) * e;
+      el.style.transform = `translateX(${x}px)` + (dir < 0 ? ' scaleX(-1)' : '');
+      el.style.clipPath = `inset(0 0 0 ${q < .5 ? (1 - q * 2) * 100 : 0}%)`;
+      el.style.opacity = S.op * (q > .7 ? 1 - (q - .7) / .3 : 1);
+    });
+    if (p < 1) navRaf = requestAnimationFrame(step);
+    else { track.style.scrollSnapType = ''; track.style.scrollBehavior = ''; wipe.hidden = true; }
   };
   navRaf = requestAnimationFrame(step);
 }
@@ -107,7 +132,7 @@ track.addEventListener('wheel', e => {
   if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
   const scr = e.target.closest('.screen'); if (scr && scr.scrollHeight > scr.clientHeight + 4) return;
   if (e.target.closest('.sheet')) return;
-  e.preventDefault(); const now = Date.now(); if (now < wheelLock) return; wheelLock = now + 800;
+  e.preventDefault(); const now = Date.now(); if (now < wheelLock) return; wheelLock = now + 1000;
   go(current() + (e.deltaY > 0 ? 1 : -1));
 }, { passive: false });
 document.addEventListener('keydown', e => {
@@ -160,6 +185,7 @@ function rotateTo(o, target, instant) {
 function slots(o, W, H, desk) {
   // fixed card sizes for this state, so the ring never changes shape mid-turn
   const cw = Math.max(...o.cards.map(c => c.offsetWidth)), ch = Math.max(...o.cards.map(c => c.offsetHeight));
+  const devGap = 8 + cw * 0.04;   // extra clearance from the device: the 3D tilt pushes card edges outward
   const baseW = desk ? Math.min(380, W * 0.34) : Math.round(Math.min(150, Math.max(104, H * 0.26)));
   const ths = [...Array(o.n).keys()].map(j => (90 - j * 360 / o.n) * Math.PI / 180);
   const Rx = Math.max(0, W / 2 - cw / 2 - 4);
@@ -172,7 +198,7 @@ function slots(o, W, H, desk) {
       const dev = { x: -dw / 2, y: -dh / 2, w: dw, h: dh };
       const box = ths.map((th, j) => j === 0 ? { x: -cw / 2, y: Rf - ch / 2, w: cw, h: ch } : { x: Rx * Math.cos(th) - cw / 2, y: Ry * Math.sin(th) - ch / 2, w: cw, h: ch });
       ok = true;
-      for (let j = 1; j < o.n && ok; j++) if (hit(box[j], dev, 8)) { Ry += 4; ok = false; }
+      for (let j = 1; j < o.n && ok; j++) if (hit(box[j], dev, devGap)) { Ry += 4; ok = false; }
       for (let a = 0; a < o.n && ok; a++) for (let b = a + 1; b < o.n && ok; b++) if (hit(box[a], box[b], 8)) { if (a === 0) Rf += 4; else Ry += 4; ok = false; }
       last = { dw, dh, Ry, Rf, Rx };
       if (ok) {
@@ -191,8 +217,13 @@ function layout(o) {
   const desk = DESK.matches, key = [W, H, desk].join('|');
   if (key !== o.key) {
     const first = !o.key; o.key = key;
-    o.geo = slots(o, W, H, desk);
-    if (o.geo.cramped !== o.stage.classList.contains('cramped')) { o.stage.classList.toggle('cramped', o.geo.cramped); o.geo = slots(o, W, H, desk); }
+    // measure both card sizes and pick one deliberately: compact cards win if full-size ones don't fit
+    // or would shrink the device noticeably more (no flip-flopping between the two)
+    o.stage.classList.remove('cramped'); const full = slots(o, W, H, desk);
+    o.stage.classList.add('cramped'); const compact = slots(o, W, H, desk);
+    const useCompact = full.cramped || (!compact.cramped && compact.dw > full.dw + 2);
+    o.stage.classList.toggle('cramped', useCompact);
+    o.geo = useCompact ? compact : full;
     if (!first && !RM.matches) { o.stage.classList.add('tween'); clearTimeout(o.tw); o.tw = setTimeout(() => o.stage.classList.remove('tween'), 460); }
   }
   const { dw, dh, Ry, Rf, Rx } = o.geo;
@@ -200,6 +231,9 @@ function layout(o) {
   const rad = th => { const s = Math.sin(th); return s > 0 ? Rf + (Ry - Rf) * (1 - s ** 6) : Ry; };
   Object.assign(o.dev.style, { width: dw + 'px', height: dh + 'px', left: (cx - dw / 2) + 'px', top: (cy - dh / 2) + 'px', zIndex: 3, padding: desk ? '10px' : '6px' });
   o.dev.style.setProperty('--dw', dw + 'px');
+  // the device swings with the ring as it turns, then settles square on
+  const off = o.pos - Math.round(o.pos);
+  o.dev.style.transform = RM.matches ? '' : `rotateY(${off * -36}deg) rotateX(${Math.abs(off) * 8}deg)`;
   o.dev.classList.toggle('laptop', desk); o.dev.classList.toggle('tiny', dw < 80);
   o.base.hidden = !desk;
   if (desk) Object.assign(o.base.style, { width: dw * 1.12 + 'px', left: cx - dw * 0.56 + 'px', top: cy + dh / 2 + 'px' });
@@ -210,7 +244,9 @@ function layout(o) {
     let x = cx + Rx * Math.cos(th) - w / 2, y = cy + r * Math.sin(th) - h / 2;
     x = Math.max(2, Math.min(W - w - 2, x)); y = Math.max(2, Math.min(H - h - 2, y));
     const front = j < 0.5 || j > o.n - 0.5, s = Math.sin(th);
-    c.style.transform = `translate(${x}px,${y}px)`;
+    // 3D: cards nearer the front are larger; side cards turn to face outward; depth eases with the turn
+    const depth = (s + 1) / 2, sc = 0.88 + 0.12 * depth, ry = -Math.cos(th) * 34, rx = (0.5 - depth) * 24;
+    c.style.transform = `translate(${x}px,${y}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc})`;
     c.style.zIndex = front ? 6 : (s > 0.1 ? 4 : 1);
     c.classList.toggle('front', front);
     c.style.background = front ? '' : (s < 0 ? 'var(--far)' : 'var(--near)');
@@ -280,28 +316,73 @@ function showVersion(mode) {
   vScroll.classList.toggle('desk', vState.mode === 'desktop'); vScroll.scrollTop = 0;
   vToggle.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.m === vState.mode); b.setAttribute('aria-pressed', b.dataset.m === vState.mode); });
 }
-function openViewer(o) {
+/* The device itself (frame and screen) grows out to become the full page, and shrinks back in on close. */
+const vBar = viewer.querySelector('.vbar'), vFrame = $('#vFrame'), vBezel = $('#vBezel');
+function screenRect(o) { const im = o.dev.querySelector('img'); return im ? im.getBoundingClientRect() : o.dev.getBoundingClientRect(); }
+function flip(o, reverse, done) {
+  const from = screenRect(o), to = vImg.getBoundingClientRect();
+  const s = from.width / to.width, dx = from.left - to.left, dy = from.top - to.top;
+  const im = o.dev.querySelector('img'), pad = parseFloat(getComputedStyle(o.dev).paddingLeft) || 6;
+  const rIn = im ? parseFloat(getComputedStyle(im).borderTopLeftRadius) || 12 : 12;
+  const screenH = from.height / s, clipB = Math.max(0, to.height - screenH);
+  const red = getComputedStyle(document.documentElement).getPropertyValue('--red').trim() || '#D4231B';
+  const small = { transform: `translate(${dx}px,${dy}px) scale(${s})` }, big = { transform: 'none' };
+  const imgSmall = { clipPath: `inset(0px 0px ${clipB}px 0px round ${rIn / s}px)` }, imgBig = { clipPath: 'inset(0px 0px 0px 0px round 0px)' };
+  const bzSmall = { height: screenH + 'px', borderRadius: rIn / s + 'px', boxShadow: `0 0 0 ${pad / s}px #000, 0 0 0 ${(pad + 2) / s}px ${red}` };
+  const bzBig = { height: to.height + 'px', borderRadius: '0px', boxShadow: `0 0 0 0px #000, 0 0 0 0px ${red}` };
+  const opts = { duration: reverse ? 850 : 1150, easing: reverse ? 'cubic-bezier(.5,0,.4,1)' : 'cubic-bezier(.45,.05,.2,1)', fill: 'both' };
+  const bg = getComputedStyle(document.body).backgroundColor;
+  vFrame.style.transformOrigin = '0 0';
+  const k = (x, y) => reverse ? [y, x] : [x, y];
+  const anims = [vFrame.animate(k(small, big), opts), vImg.animate(k(imgSmall, imgBig), opts), vBezel.animate(k(bzSmall, bzBig), opts),
+    viewer.animate(k({ backgroundColor: 'rgba(0,0,0,0)' }, { backgroundColor: bg }), { duration: reverse ? 700 : 650, easing: 'ease', fill: 'both' }),
+    vBar.animate(reverse ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0, transform: 'translateY(-12px)' }, { opacity: 1, transform: 'none' }],
+      { duration: reverse ? 250 : 350, delay: reverse ? 0 : 800, easing: 'ease-out', fill: 'both' })];
+  anims[0].onfinish = () => { done && done(); anims.forEach(x => x.cancel()); };
+}
+async function openViewer(o) {
   const c = o.p.stages[o.sel].centre; if (!c) return;
   vState = { o };
   vToggle.innerHTML = DESK.matches && c.desktop ? ['desktop', 'mobile'].map(m => `<button class="pill" type="button" data-m="${m}">${m === 'desktop' ? 'Desktop' : 'Mobile'}</button>`).join('') : '';
   $('#vLabel').textContent = o.p.device_label;
   showVersion(DESK.matches && c.desktop ? 'desktop' : 'mobile');
+  try { await vImg.decode(); } catch (e) {}
   viewer.hidden = false;
-  const r = o.dev.getBoundingClientRect();
-  if (!RM.matches) viewer.animate([
-    { clipPath: `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 18px)` },
-    { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 520, easing: 'cubic-bezier(.2,.7,.2,1)' });
-  $('#vBack').focus();
+  $('#vBack').focus({ preventScroll: true });
+  if (RM.matches) return;
+  o.dev.style.visibility = 'hidden';
+  flip(o, false, () => { o.dev.style.visibility = ''; });
 }
 function closeViewer() {
-  if (!vState) return; const o = vState.o, r = o.dev.getBoundingClientRect();
-  const done = () => { viewer.hidden = true; o.dev.focus({ preventScroll: true }); vState = null; };
+  if (!vState) return; const o = vState.o;
+  const done = () => { viewer.hidden = true; vScroll.scrollTop = 0; o.dev.focus({ preventScroll: true }); vState = null; };
   if (RM.matches) return done();
-  viewer.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' },
-    { clipPath: `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 18px)` }], { duration: 420, easing: 'ease-in' }).onfinish = done;
+  o.dev.style.visibility = 'hidden';
+  flip(o, true, () => { done(); o.dev.style.visibility = ''; });
 }
 $('#vBack').addEventListener('click', closeViewer);
-vToggle.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) showVersion(b.dataset.m); });
+/* Desktop ⇄ Mobile: the page eases to its new width while the old design fades out and the new one fades in. */
+let switching = false;
+async function switchVersion(mode) {
+  const c = vState.o.p.stages[vState.o.sel].centre;
+  if (switching || !c[mode] || mode === vState.mode) return;
+  if (RM.matches) return showVersion(mode);
+  switching = true;
+  const v = c[mode], pre = new Image(); pre.src = `projects/${vState.o.p.slug}/${v.src}`;
+  try { await pre.decode(); } catch (e) {}
+  const cw = vScroll.clientWidth, oldW = vFrame.getBoundingClientRect().width, newW = Math.min(mode === 'desktop' ? 1440 : 390, cw);
+  const dur = 750, top = vScroll.scrollTop, t0 = performance.now();
+  const sc = t => { const k = Math.min(1, (t - t0) / 400); vScroll.scrollTop = top * (1 - (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(sc); };
+  if (top > 0) requestAnimationFrame(sc);
+  const wa = vFrame.animate([{ width: oldW + 'px' }, { width: newW + 'px' }], { duration: dur, easing: 'cubic-bezier(.65,0,.35,1)' });
+  await vImg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-in', fill: 'forwards' }).finished;
+  const keep = vScroll.scrollTop;
+  showVersion(mode); vScroll.scrollTop = keep;
+  vImg.getAnimations().forEach(a => a.cancel());
+  vImg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' });
+  await wa.finished; switching = false;
+}
+vToggle.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) switchVersion(b.dataset.m); });
 
 /* ---------- text version ---------- */
 const textv = $('#textv');
