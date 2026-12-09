@@ -49,8 +49,8 @@ function screenHTML(sc) {
         ${p.stages.map((s, j) => `<button class="card" type="button" data-i="${j}" aria-label="Stage ${two(j + 1)}: ${esc(s.sheet_title)}"><span class="n">${two(j + 1)}</span><span class="t">${esc(s.card_title)}</span><span class="x">${esc(s.teaser)}</span></button>`).join('')}
         <button class="dev" type="button"></button><span class="base" hidden></span>
       </div>
-      <p class="disc">${esc(p.disclaimer)}</p>
       <aside class="sheet" aria-label="Stage detail" inert></aside>
+      <p class="disc">${esc(p.disclaimer)}</p>
     </div>`;
   }
   if (sc.id === 'next') return `<div class="next"><span class="ring" aria-hidden="true"></span><span class="crumb">${esc(sc.crumb)}</span><p class="lede">The next project joins the orbit here.</p></div>`;
@@ -73,10 +73,21 @@ function screenHTML(sc) {
 
 /* ---------- navigation ---------- */
 const current = () => Math.round(track.scrollLeft / track.clientWidth);
+let navRaf = 0;
 function go(k) {
   k = Math.max(0, Math.min(screens.length - 1, k));
-  track.scrollTo({ left: k * track.clientWidth, behavior: RM.matches ? 'auto' : 'smooth' });
   setActive(k);
+  const from = track.scrollLeft, to = k * track.clientWidth;
+  cancelAnimationFrame(navRaf);
+  if (RM.matches || Math.abs(to - from) < 2) { track.scrollLeft = to; return; }
+  const dur = Math.min(1100, 650 + Math.abs(to - from) / track.clientWidth * 150), t0 = performance.now();
+  track.style.scrollSnapType = 'none'; track.style.scrollBehavior = 'auto';
+  const step = t => {
+    const p = Math.min(1, (t - t0) / dur), e = p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
+    track.scrollLeft = from + (to - from) * e;
+    if (p < 1) navRaf = requestAnimationFrame(step); else { track.style.scrollSnapType = ''; track.style.scrollBehavior = ''; }
+  };
+  navRaf = requestAnimationFrame(step);
 }
 function setActive(k) {
   nav.querySelectorAll('[data-go]').forEach(b => {
@@ -111,11 +122,10 @@ document.addEventListener('keydown', e => {
 /* ---------- orbit ---------- */
 function setupOrbit(el, p) {
   const o = { el, p, n: p.stages.length, stage: el.querySelector('.stage'), cards: [...el.querySelectorAll('.card')],
-    dev: el.querySelector('.dev'), base: el.querySelector('.base'), sheet: el.querySelector('.sheet'), pos: 0, sel: 0, open: false };
+    dev: el.querySelector('.dev'), base: el.querySelector('.base'), sheet: el.querySelector('.sheet'), pos: 0, sel: 0, open: false, geo: null, key: '' };
   o.cards.forEach(c => c.addEventListener('click', () => {
     if (o.dragged) return;
-    const i = +c.dataset.i;
-    select(o, i); setOpen(o, true, true);
+    select(o, +c.dataset.i); setOpen(o, true, true);
   }));
   o.cards.forEach(c => c.addEventListener('keydown', e => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -138,35 +148,32 @@ function rotateTo(o, target, instant) {
   cancelAnimationFrame(o.raf);
   let d = ((target - o.pos) % o.n + o.n) % o.n; if (d > o.n / 2) d -= o.n;
   const from = o.pos, to = from + d;
-  if (instant || RM.matches || d === 0) { o.pos = ((to % o.n) + o.n) % o.n; layout(o); return; }
-  const t0 = performance.now(), dur = 600;
+  if (instant || RM.matches || Math.abs(d) < 0.001) { o.pos = ((to % o.n) + o.n) % o.n; layout(o); return; }
+  const t0 = performance.now(), dur = 650 + 350 * Math.abs(d);
   const step = t => {
-    const k = Math.min(1, (t - t0) / dur), e = k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+    const k = Math.min(1, (t - t0) / dur), e = -(Math.cos(Math.PI * k) - 1) / 2;
     o.pos = from + (to - from) * e; layout(o);
     if (k < 1) o.raf = requestAnimationFrame(step); else { o.pos = ((to % o.n) + o.n) % o.n; layout(o); }
   };
   o.raf = requestAnimationFrame(step);
 }
 function slots(o, W, H, desk) {
-  // find a device size and ring radii where no card covers the device or another card
-  const back = o.cards.find(c => !c.classList.contains('front')) || o.cards[0];
-  const fr = o.cards.find(c => c.classList.contains('front')) || o.cards[0];
-  const backs = o.cards.filter(c => c !== fr);
-  const cw = Math.max(...backs.map(c => c.offsetWidth)), ch = Math.max(...backs.map(c => c.offsetHeight)), fw = fr.offsetWidth, fh = fr.offsetHeight;
-  const baseW = desk ? Math.min(380, W * 0.34) : (o.open ? 64 : 104);
+  // fixed card sizes for this state, so the ring never changes shape mid-turn
+  const cw = Math.max(...o.cards.map(c => c.offsetWidth)), ch = Math.max(...o.cards.map(c => c.offsetHeight));
+  const baseW = desk ? Math.min(380, W * 0.34) : Math.round(Math.min(150, Math.max(104, H * 0.26)));
   const ths = [...Array(o.n).keys()].map(j => (90 - j * 360 / o.n) * Math.PI / 180);
   const Rx = Math.max(0, W / 2 - cw / 2 - 4);
   const hit = (a, b, m) => a.x < b.x + b.w + m && a.x + a.w + m > b.x && a.y < b.y + b.h + m && a.y + a.h + m > b.y;
   let best = null, last = null;
   for (let sc = 1; sc >= 0.4; sc -= 0.05) {
     const dw = baseW * sc, dh = desk ? dw * 0.64 : dw * 2;
-    let Ry = dh / 2 * 0.6, Rf = dh / 2 + fh / 2 - 24, ok = false;
-    for (let it = 0; it < 160 && !ok; it++) {
+    let Ry = dh / 2 * 0.6, Rf = dh / 2 + ch / 2 - 24, ok = false;
+    for (let it = 0; it < 200 && !ok; it++) {
       const dev = { x: -dw / 2, y: -dh / 2, w: dw, h: dh };
-      const box = ths.map((th, j) => j === 0 ? { x: -fw / 2, y: Rf - fh / 2, w: fw, h: fh } : { x: Rx * Math.cos(th) - cw / 2, y: Ry * Math.sin(th) - ch / 2, w: cw, h: ch });
+      const box = ths.map((th, j) => j === 0 ? { x: -cw / 2, y: Rf - ch / 2, w: cw, h: ch } : { x: Rx * Math.cos(th) - cw / 2, y: Ry * Math.sin(th) - ch / 2, w: cw, h: ch });
       ok = true;
-      for (let j = 1; j < o.n && ok; j++) if (hit(box[j], dev, 6)) { Ry += 4; ok = false; }
-      for (let a = 0; a < o.n && ok; a++) for (let b = a + 1; b < o.n && ok; b++) if (hit(box[a], box[b], 6)) { if (a === 0) Rf += 4; else Ry += 4; ok = false; }
+      for (let j = 1; j < o.n && ok; j++) if (hit(box[j], dev, 8)) { Ry += 4; ok = false; }
+      for (let a = 0; a < o.n && ok; a++) for (let b = a + 1; b < o.n && ok; b++) if (hit(box[a], box[b], 8)) { if (a === 0) Rf += 4; else Ry += 4; ok = false; }
       last = { dw, dh, Ry, Rf, Rx };
       if (ok) {
         const up = Math.max(dh / 2 + 4, ...box.map(b => -b.y)), down = Math.max(dh / 2 + (desk ? 14 : 4), ...box.map(b => b.y + b.h));
@@ -175,22 +182,25 @@ function slots(o, W, H, desk) {
       }
     }
   }
-  // nothing fits: flag it (compact cards), keep the smallest device and spread the ring over the space available
-  const g = best || last; g.cramped = true; g.up = H / 2; g.down = H / 2; g.Ry = Math.min(g.Ry, H / 2 - ch / 2); g.Rf = Math.min(g.Rf, H / 2 - fh / 2);
+  const g = best || last; g.cramped = true; g.up = H / 2; g.down = H / 2;
+  g.Ry = Math.min(g.Ry, H / 2 - ch / 2); g.Rf = Math.min(g.Rf, H / 2 - ch / 2);
   return g;
 }
 function layout(o) {
-  const W = o.stage.clientWidth; let H = o.stage.clientHeight; if (!W || !H) return;
-  const desk = DESK.matches;
-  if (!desk && o.open) H = Math.max(150, Math.min(H, o.el.clientHeight - o.sheet.offsetHeight - o.stage.offsetTop - 6));
-  let g = slots(o, W, H, desk); if (!g) return;
-  if (g.cramped && !o.stage.classList.contains('cramped')) { o.stage.classList.add('cramped'); g = slots(o, W, H, desk); }
-  else if (!g.cramped && o.stage.classList.contains('cramped')) { o.stage.classList.remove('cramped'); g = slots(o, W, H, desk); if (g.cramped) { o.stage.classList.add('cramped'); g = slots(o, W, H, desk); } }
-  const { dw, dh, Ry, Rf, Rx } = g;
-  const cx = W / 2, cy = g.up + Math.max(2, (H - g.up - g.down) / 2);
+  const W = o.stage.clientWidth, H = o.stage.clientHeight; if (!W || !H) return;
+  const desk = DESK.matches, key = [W, H, desk].join('|');
+  if (key !== o.key) {
+    const first = !o.key; o.key = key;
+    o.geo = slots(o, W, H, desk);
+    if (o.geo.cramped !== o.stage.classList.contains('cramped')) { o.stage.classList.toggle('cramped', o.geo.cramped); o.geo = slots(o, W, H, desk); }
+    if (!first && !RM.matches) { o.stage.classList.add('tween'); clearTimeout(o.tw); o.tw = setTimeout(() => o.stage.classList.remove('tween'), 460); }
+  }
+  const { dw, dh, Ry, Rf, Rx } = o.geo;
+  const cx = W / 2, cy = o.geo.up + Math.max(2, (H - o.geo.up - o.geo.down) / 2);
   const rad = th => { const s = Math.sin(th); return s > 0 ? Rf + (Ry - Rf) * (1 - s ** 6) : Ry; };
-  Object.assign(o.dev.style, { width: dw + 'px', height: dh + 'px', left: (cx - dw / 2) + 'px', top: (cy - dh / 2) + 'px', zIndex: 3, padding: desk ? '10px' : (dw < 80 ? '5px' : '6px') });
-  o.dev.classList.toggle('laptop', desk);
+  Object.assign(o.dev.style, { width: dw + 'px', height: dh + 'px', left: (cx - dw / 2) + 'px', top: (cy - dh / 2) + 'px', zIndex: 3, padding: desk ? '10px' : '6px' });
+  o.dev.style.setProperty('--dw', dw + 'px');
+  o.dev.classList.toggle('laptop', desk); o.dev.classList.toggle('tiny', dw < 80);
   o.base.hidden = !desk;
   if (desk) Object.assign(o.base.style, { width: dw * 1.12 + 'px', left: cx - dw * 0.56 + 'px', top: cy + dh / 2 + 'px' });
   o.cards.forEach((c, i) => {
@@ -211,8 +221,8 @@ function drag(o) {
   o.stage.addEventListener('pointerdown', e => { if (e.button) return; id = e.pointerId; x0 = e.clientX; p0 = o.pos; moved = false; o.dragged = false; });
   o.stage.addEventListener('pointermove', e => {
     if (e.pointerId !== id) return; const dx = e.clientX - x0;
-    if (!moved && Math.abs(dx) > 8) { moved = true; o.stage.setPointerCapture(id); cancelAnimationFrame(o.raf); }
-    if (moved) { o.pos = p0 - dx / (o.stage.clientWidth * 0.35); layout(o); }
+    if (!moved && Math.abs(dx) > 10) { moved = true; o.stage.setPointerCapture(id); cancelAnimationFrame(o.raf); }
+    if (moved) { o.pos = p0 - dx / (o.stage.clientWidth * 0.5); layout(o); }
   });
   const end = e => {
     if (e.pointerId !== id) return; id = null;
@@ -241,9 +251,20 @@ function fillSheet(o) {
     ${s.rows.map(r => `<div class="row"><span class="k">${esc(r.label)}</span><p>${esc(r.text)}</p></div>`).join('')}`;
   o.sheet.querySelector('.close').addEventListener('click', () => setOpen(o, false, true));
 }
+function scrollScreen(scr, top) {
+  if (RM.matches) { scr.scrollTop = top; return; }
+  const from = scr.scrollTop, t0 = performance.now(), dur = 600;
+  const step = t => { const k = Math.min(1, (t - t0) / dur), e = -(Math.cos(Math.PI * k) - 1) / 2; scr.scrollTop = from + (top - from) * e; if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
 function setOpen(o, v, focus) {
   o.open = v; o.el.classList.toggle('open', v); o.sheet.inert = !v;
-  layout(o); setTimeout(() => layout(o), 380);
+  const scr = o.el.closest('.screen');
+  if (!DESK.matches) {
+    // phones and tablets: the ring keeps its size; the detail appears underneath it
+    if (v) requestAnimationFrame(() => scrollScreen(scr, Math.max(0, o.sheet.offsetTop - scr.clientHeight * 0.62)));
+    else scrollScreen(scr, 0);
+  }
   if (focus) (v ? o.sheet.querySelector('h3') : o.cards[o.sel]).focus({ preventScroll: true });
 }
 addEventListener('resize', () => orbits.forEach(o => { updateDevice(o); layout(o); }));
