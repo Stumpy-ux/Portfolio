@@ -6,7 +6,7 @@
   --bg:#0B0B0B;--ink:#F4F2ED;--grey:#CFCFCF;--grey2:#E0E0E0;--line:#4A4A4A;--pillbg:#1A1A1A;
   --card:#F4F2ED;--far:#A8A8A8;--near:#CFCFCF;--cardink:#0B0B0B;--cardsub:#1A1A1A;
   --red:#D4231B;--redOnDark:#E5483D;--redOnLight:#C81E15;
-  --fd:"Permanent Marker","Comic Sans MS",cursive;--fb:Inter,system-ui,sans-serif;--head:64px;--navh:76px;color-scheme:dark}
+  --fd:"Permanent Marker",Inter,system-ui,sans-serif;--fb:Inter,system-ui,sans-serif;--head:64px;--navh:76px;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb);overflow:hidden}
