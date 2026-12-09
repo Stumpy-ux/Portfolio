@@ -1,0 +1,22 @@
+{
+  "name": "Iain O’Donnell",
+  "tagline": "Operations → Business Analysis & UX",
+  "intro": "My career has been spent inside the systems other people design: construction sites, large-scale food manufacturing and health and safety. The industries change, but the pattern doesn’t. In any business, the gap between how a process is documented and how it actually runs is where the risk, the waste and the frustration live. Finding that gap is what I bring to Business Analysis and UX.",
+  "portrait": { "src": "img/portrait.webp", "alt": "Illustrated portrait of Iain O’Donnell in black, white and red." },
+  "projects": ["z-energy"],
+  "cv": {
+    "heading": "Operations professional moving into Business Analysis and UX",
+    "pdf": "",
+    "entries": [
+      { "when": "2023 – now", "role": "CDX Consultants", "text": "On-site process diagnostics for dairy and food manufacturers. Completing a UX Design and Business Analysis Diploma, March 2027." },
+      { "when": "2014 – 2023", "role": "Process Projects Manager, Fonterra Lichfield", "text": "Nine years in sole charge of a dry salt cheese operation in large-scale food manufacturing." },
+      { "when": "1988 – 2014", "role": "Dairy processing and construction", "text": "Process operator roles across cheese, casein and powders; before that, building food processing facilities and abattoirs in the UK and New Zealand." }
+    ]
+  },
+  "contact": {
+    "heading": "Let’s talk",
+    "line": "Waikato-based. Open to Business Analysis, UX and Business Improvement work.",
+    "linkedin": "",
+    "email": ""
+  }
+}
