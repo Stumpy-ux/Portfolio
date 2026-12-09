@@ -304,25 +304,29 @@ function showVersion(mode) {
   vScroll.classList.toggle('desk', vState.mode === 'desktop'); vScroll.scrollTop = 0;
   vToggle.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.m === vState.mode); b.setAttribute('aria-pressed', b.dataset.m === vState.mode); });
 }
-/* The device's own screen grows out to become the full page (and shrinks back in on close). */
-const vBar = viewer.querySelector('.vbar');
+/* The device itself (frame and screen) grows out to become the full page, and shrinks back in on close. */
+const vBar = viewer.querySelector('.vbar'), vFrame = $('#vFrame'), vBezel = $('#vBezel');
 function screenRect(o) { const im = o.dev.querySelector('img'); return im ? im.getBoundingClientRect() : o.dev.getBoundingClientRect(); }
-function flip(from, to, img, reverse, done) {
-  // from: device screen rect; to: the image's rect in the viewer. The image is scaled to the device
-  // screen's width and cropped to its height, exactly as the device shows it, then grown to full size.
+function flip(o, reverse, done) {
+  const from = screenRect(o), to = vImg.getBoundingClientRect();
   const s = from.width / to.width, dx = from.left - to.left, dy = from.top - to.top;
-  const clipB = Math.max(0, to.height - from.height / s), rr = 12 / s;
-  const small = { transform: `translate(${dx}px,${dy}px) scale(${s})`, clipPath: `inset(0px 0px ${clipB}px 0px round ${rr}px)` };
-  const big = { transform: 'none', clipPath: `inset(0px 0px 0px 0px round 0px)` };
+  const im = o.dev.querySelector('img'), pad = parseFloat(getComputedStyle(o.dev).paddingLeft) || 6;
+  const rIn = im ? parseFloat(getComputedStyle(im).borderTopLeftRadius) || 12 : 12;
+  const screenH = from.height / s, clipB = Math.max(0, to.height - screenH);
+  const red = getComputedStyle(document.documentElement).getPropertyValue('--red').trim() || '#D4231B';
+  const small = { transform: `translate(${dx}px,${dy}px) scale(${s})` }, big = { transform: 'none' };
+  const imgSmall = { clipPath: `inset(0px 0px ${clipB}px 0px round ${rIn / s}px)` }, imgBig = { clipPath: 'inset(0px 0px 0px 0px round 0px)' };
+  const bzSmall = { height: screenH + 'px', borderRadius: rIn / s + 'px', boxShadow: `0 0 0 ${pad / s}px #000, 0 0 0 ${(pad + 2) / s}px ${red}` };
+  const bzBig = { height: to.height + 'px', borderRadius: '0px', boxShadow: `0 0 0 0px #000, 0 0 0 0px ${red}` };
+  const opts = { duration: reverse ? 520 : 720, easing: reverse ? 'cubic-bezier(.55,0,.7,.2)' : 'cubic-bezier(.2,.85,.25,1)', fill: 'both' };
   const bg = getComputedStyle(document.body).backgroundColor;
-  const opts = { duration: reverse ? 480 : 640, easing: reverse ? 'cubic-bezier(.5,0,.75,0)' : 'cubic-bezier(.16,1,.3,1)', fill: 'both' };
-  img.style.transformOrigin = '0 0';
-  const a = img.animate(reverse ? [big, small] : [small, big], opts);
-  viewer.animate(reverse ? [{ backgroundColor: bg }, { backgroundColor: 'rgba(0,0,0,0)' }] : [{ backgroundColor: 'rgba(0,0,0,0)' }, { backgroundColor: bg }],
-    { duration: reverse ? 420 : 380, easing: 'ease', fill: 'both' });
-  vBar.animate(reverse ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0, transform: 'translateY(-12px)' }, { opacity: 1, transform: 'none' }],
-    { duration: reverse ? 200 : 300, delay: reverse ? 0 : 320, easing: 'ease-out', fill: 'both' });
-  a.onfinish = () => { img.getAnimations().forEach(x => x.cancel()); viewer.getAnimations().forEach(x => x.cancel()); vBar.getAnimations().forEach(x => x.cancel()); done && done(); };
+  vFrame.style.transformOrigin = '0 0';
+  const k = (x, y) => reverse ? [y, x] : [x, y];
+  const anims = [vFrame.animate(k(small, big), opts), vImg.animate(k(imgSmall, imgBig), opts), vBezel.animate(k(bzSmall, bzBig), opts),
+    viewer.animate(k({ backgroundColor: 'rgba(0,0,0,0)' }, { backgroundColor: bg }), { duration: reverse ? 460 : 420, easing: 'ease', fill: 'both' }),
+    vBar.animate(reverse ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0, transform: 'translateY(-12px)' }, { opacity: 1, transform: 'none' }],
+      { duration: reverse ? 180 : 300, delay: reverse ? 0 : 420, easing: 'ease-out', fill: 'both' })];
+  anims[0].onfinish = () => { done && done(); anims.forEach(x => x.cancel()); };
 }
 async function openViewer(o) {
   const c = o.p.stages[o.sel].centre; if (!c) return;
@@ -331,19 +335,18 @@ async function openViewer(o) {
   $('#vLabel').textContent = o.p.device_label;
   showVersion(DESK.matches && c.desktop ? 'desktop' : 'mobile');
   try { await vImg.decode(); } catch (e) {}
-  const from = screenRect(o);
   viewer.hidden = false;
   $('#vBack').focus({ preventScroll: true });
   if (RM.matches) return;
-  const devImg = o.dev.querySelector('img'); if (devImg) devImg.style.visibility = 'hidden';
-  flip(from, vImg.getBoundingClientRect(), vImg, false, () => { if (devImg) devImg.style.visibility = ''; });
+  o.dev.style.visibility = 'hidden';
+  flip(o, false, () => { o.dev.style.visibility = ''; });
 }
 function closeViewer() {
   if (!vState) return; const o = vState.o;
   const done = () => { viewer.hidden = true; vScroll.scrollTop = 0; o.dev.focus({ preventScroll: true }); vState = null; };
   if (RM.matches) return done();
-  const devImg = o.dev.querySelector('img'); if (devImg) devImg.style.visibility = 'hidden';
-  flip(screenRect(o), vImg.getBoundingClientRect(), vImg, true, () => { done(); if (devImg) devImg.style.visibility = ''; });
+  o.dev.style.visibility = 'hidden';
+  flip(o, true, () => { done(); o.dev.style.visibility = ''; });
 }
 $('#vBack').addEventListener('click', closeViewer);
 vToggle.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) showVersion(b.dataset.m); });
