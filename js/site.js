@@ -44,7 +44,9 @@ function screenHTML(sc) {
   if (sc.p) {
     const p = sc.p;
     return `<div class="cs" data-p="${sc.i}">
-      <div><span class="crumb">${esc(sc.crumb)}</span><h2>${esc(p.title)}</h2><p class="meta">${esc(p.team)} · ${esc(p.dates)}</p>
+      <div><span class="crumb">${esc(sc.crumb)}</span><h2>${esc(p.title)}</h2>${p.for ? `<p class="for">${esc(p.for)}</p>` : ''}
+      ${p.facts ? `<dl class="facts facts-bar">${factItems(p.facts)}</dl>
+      <details class="pf"><summary>Project details</summary><dl class="facts">${factItems(p.facts)}</dl></details>` : `<p class="meta">${esc(p.team)} · ${esc(p.dates)}</p>`}
       <p class="help"><span class="m">Tap a card to explore.</span><span class="d">Select a card to explore.</span></p></div>
       <div class="stage" role="group" aria-label="${esc(p.title)} stages">
         ${p.stages.map((s, j) => `<button class="card" type="button" data-i="${j}" aria-label="Stage ${two(j + 1)}: ${esc(s.sheet_title)}"><span class="n">${two(j + 1)}</span><span class="t">${esc(s.card_title)}</span><span class="x">${esc(s.teaser)}</span></button>`).join('')}
@@ -397,11 +399,13 @@ vToggle.addEventListener('click', e => { const b = e.target.closest('[data-m]');
 
 /* ---------- text version ---------- */
 const textv = $('#textv');
+/* Project facts (role, team, skills, tools, when): a bar on desktop, a tap-to-open "Project details" on phones. */
+function factItems(f) { return f.map(x => `<div><dt>${esc(x.label)}</dt><dd>${esc(x.value)}</dd></div>`).join(''); }
 function buildText() {
   const k = id => screens.find(s => s.id === id);
   $('#textvIn').innerHTML = `<button class="pill" type="button" id="tBack">← Back</button>
     <section><span class="crumb">00 — Home</span><h2>${esc(site.name)}</h2><p class="small">${esc(site.tagline)}</p><p>${esc(site.intro)}</p></section>
-    ${projects.map((p, i) => `<section><span class="crumb">Case study ${i + 1}</span><h2>${esc(p.title)}</h2><p class="small">${esc(p.disclaimer)}</p>
+    ${projects.map((p, i) => `<section><span class="crumb">Case study ${i + 1}</span><h2>${esc(p.title)}</h2>${p.for ? `<p>${esc(p.for)}</p>` : ''}${p.facts ? `<dl class="tfacts">${factItems(p.facts)}</dl>` : ''}<p class="small">${esc(p.disclaimer)}</p>
       ${p.stages.map((s, j) => `<h3>${two(j + 1)} ${esc(s.sheet_title)}</h3><p>${esc(s.text_version)}</p>`).join('')}</section>`).join('')}
     <section><span class="crumb">${esc(k('cv').crumb)}</span><h2>CV</h2>${site.cv.entries.map(e => `<p><strong>${esc(e.role)}</strong> (${esc(e.when)}). ${esc(e.text)}</p>`).join('<br>')}</section>
     <section><span class="crumb">${esc(k('contact').crumb)}</span><h2>Contact</h2><p>${esc(site.contact.line)}</p>
