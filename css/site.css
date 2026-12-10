@@ -63,7 +63,7 @@ html[data-theme="paper"] .theme .sun,html:not([data-theme="paper"]) .theme .moon
 @media (min-width:1200px){.help .m{display:none}.help .d{display:inline}}
 
 .stage{position:relative;flex:none;perspective:700px;height:max(420px,calc(100svh - var(--head) - var(--navh) - 190px));touch-action:pan-y;user-select:none;margin:8px -16px 0}
-.stage.tween .card,.stage.tween .dev{transition:transform .45s ease,left .45s ease,top .45s ease,width .45s ease,height .45s ease}
+.stage.tween .card,.stage.tween .dev,.stage.tween .base{transition:transform .45s ease,left .45s ease,top .45s ease,width .45s ease,height .45s ease}
 @media (min-width:1200px){.stage{margin:0}}
 .disc{font-size:14px;color:var(--grey);border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
 .card{--k:2;position:absolute;left:0;top:0;width:calc(118px*var(--k));padding:calc(10px*var(--k)) calc(12px*var(--k));border:0;border-radius:calc(12px*var(--k));background:var(--near);color:var(--cardink);text-align:left;cursor:pointer;will-change:transform}
@@ -104,10 +104,8 @@ html[data-theme="paper"] .theme .sun,html:not([data-theme="paper"]) .theme .moon
   .stage{flex:1;height:auto;margin:0}
   .sheet{display:block;position:absolute;left:auto;right:24px;top:24px;bottom:16px;width:520px;max-width:none;margin:0;overflow-y:auto;transform:translateX(110%);transition:transform .45s ease;animation:none}
   .cs.open .sheet{transform:none;animation:none}
-  .cs.open .stage{margin-right:560px}
   .card{width:calc(230px*var(--k))}
   .card .x{display:block}
-  .cs:not(.open) .card.front{width:calc(230px*var(--k))}
 }
 
 /* viewer */

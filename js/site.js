@@ -216,20 +216,22 @@ function slots(o, W, H, desk) {
 }
 function layout(o) {
   const W = o.stage.clientWidth, H = o.stage.clientHeight; if (!W || !H) return;
-  const desk = DESK.matches, key = [W, H, desk].join('|');
+  // Desktop: the ring is always sized for the space left beside the open detail panel, so it keeps the same
+  // size open or closed. Closed, it sits centred; open, it slides left to make room for the panel.
+  const desk = DESK.matches, Wg = desk ? Math.max(320, W - 560) : W, key = [Wg, H, desk].join('|');
   if (key !== o.key) {
     const first = !o.key; o.key = key;
     // measure both card sizes and pick one deliberately: compact cards win if full-size ones don't fit
     // or would shrink the device noticeably more (no flip-flopping between the two)
-    o.stage.classList.remove('cramped'); const full = slots(o, W, H, desk);
-    o.stage.classList.add('cramped'); const compact = slots(o, W, H, desk);
+    o.stage.classList.remove('cramped'); const full = slots(o, Wg, H, desk);
+    o.stage.classList.add('cramped'); const compact = slots(o, Wg, H, desk);
     const useCompact = full.cramped || (!compact.cramped && compact.dw > full.dw + 2);
     o.stage.classList.toggle('cramped', useCompact);
     o.geo = useCompact ? compact : full;
     if (!first && !RM.matches) { o.stage.classList.add('tween'); clearTimeout(o.tw); o.tw = setTimeout(() => o.stage.classList.remove('tween'), 460); }
   }
   const { dw, dh, Ry, Rf, Rx } = o.geo;
-  const cx = W / 2, cy = o.geo.up + Math.max(2, (H - o.geo.up - o.geo.down) / 2);
+  const shift = desk && o.open, Wv = shift ? Wg : W, cx = Wv / 2, cy = o.geo.up + Math.max(2, (H - o.geo.up - o.geo.down) / 2);
   const rad = th => { const s = Math.sin(th); return s > 0 ? Rf + (Ry - Rf) * (1 - s ** 6) : Ry; };
   Object.assign(o.dev.style, { width: dw + 'px', height: dh + 'px', left: (cx - dw / 2) + 'px', top: (cy - dh / 2) + 'px', zIndex: 3, padding: desk ? '10px' : '6px' });
   o.dev.style.setProperty('--dw', dw + 'px');
@@ -244,7 +246,7 @@ function layout(o) {
     const th = (90 - j * 360 / o.n) * Math.PI / 180, r = rad(th);
     const W2 = c.offsetWidth, H2 = c.offsetHeight, w = W2 / SS, h = H2 / SS;
     let x = cx + Rx * Math.cos(th) - w / 2, y = cy + r * Math.sin(th) - h / 2;
-    x = Math.max(2, Math.min(W - w - 2, x)); y = Math.max(2, Math.min(H - h - 2, y));
+    x = Math.max(2, Math.min(Wv - w - 2, x)); y = Math.max(2, Math.min(H - h - 2, y));
     const front = j < 0.5 || j > o.n - 0.5, s = Math.sin(th);
     // 3D: cards nearer the front are larger; side cards angle in toward the device; back cards lean away.
     // Each card is laid out at SS× size and scaled down inside the 3D transform, so the browser renders its
@@ -301,6 +303,11 @@ function scrollScreen(scr, top) {
 function setOpen(o, v, focus) {
   o.open = v; o.el.classList.toggle('open', v); o.sheet.inert = !v;
   const scr = o.el.closest('.screen');
+  if (DESK.matches) {
+    // the ring keeps its size and glides sideways to make room for the panel
+    if (!RM.matches) { o.stage.classList.add('tween'); clearTimeout(o.tw); o.tw = setTimeout(() => o.stage.classList.remove('tween'), 460); }
+    layout(o);
+  }
   if (!DESK.matches) {
     // phones and tablets: the ring keeps its size; the detail appears underneath it
     if (v) requestAnimationFrame(() => scrollScreen(scr, Math.max(0, o.sheet.offsetTop - scr.clientHeight * 0.62)));
