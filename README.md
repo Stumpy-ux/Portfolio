@@ -18,3 +18,7 @@ The ring, navigation, case study number, full-screen views and Text version upda
 
 ## Contact links
 Fill in `linkedin` and `email` in `content/site.json`. Until then the buttons show as placeholders.
+
+## Updating the site (cache)
+
+`index.html` loads `css/site.css?v=…` and `js/site.js?v=…`. Change the `v=` number (any new value, e.g. the date and time) whenever the CSS or JS changes, so visitors' browsers fetch the new files instead of a cached copy. Content files in `content/` are always re-checked.

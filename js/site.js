@@ -10,8 +10,8 @@ let site, projects = [], screens = [], orbits = [];
 
 async function boot() {
   try {
-    site = await fetch('content/site.json').then(r => r.json());
-    projects = await Promise.all(site.projects.map(s => fetch(`content/projects/${s}.json`).then(r => r.json())));
+    site = await fetch('content/site.json', { cache: 'no-cache' }).then(r => r.json());
+    projects = await Promise.all(site.projects.map(s => fetch(`content/projects/${s}.json`, { cache: 'no-cache' }).then(r => r.json())));
   } catch (e) {
     track.innerHTML = '<p class="screen">The portfolio content could not load. Please refresh the page.</p>';
     return;
