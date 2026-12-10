@@ -458,10 +458,24 @@ function setTheme(t, save) {
   if (save) { try { localStorage.setItem('theme', t); } catch (e) {} }
 }
 setTheme(document.documentElement.dataset.theme || 'dark', false);
-themeBtn.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'paper' ? 'dark' : 'paper', true));
+/* Fade between themes instead of snapping (like a dimmer, not the big light). */
+function fadeTheme(t, save) {
+  if (RM.matches) return setTheme(t, save);
+  if (document.startViewTransition) {
+    document.documentElement.classList.add('theme-fade');
+    const vt = document.startViewTransition(() => setTheme(t, save));
+    vt.finished.finally(() => document.documentElement.classList.remove('theme-fade'));
+    return;
+  }
+  // older browsers: let colours ease for the length of the fade
+  document.documentElement.classList.add('theming');
+  setTheme(t, save);
+  setTimeout(() => document.documentElement.classList.remove('theming'), 800);
+}
+themeBtn.addEventListener('click', () => fadeTheme(document.documentElement.dataset.theme === 'paper' ? 'dark' : 'paper', true));
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {
   let saved = null; try { saved = localStorage.getItem('theme'); } catch (x) {}
-  if (!saved) setTheme(e.matches ? 'paper' : 'dark', false);
+  if (!saved) fadeTheme(e.matches ? 'paper' : 'dark', false);
 });
 
 boot();
