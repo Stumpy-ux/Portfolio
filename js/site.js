@@ -169,16 +169,28 @@ function select(o, i, instant) {
   updateDevice(o); fillSheet(o);
   o.cards.forEach((c, j) => c.setAttribute('aria-pressed', j === i ? 'true' : 'false'));
 }
+function setTilt(o, target, dur) {
+  cancelAnimationFrame(o.traf);
+  if (RM.matches) { o.tilt = 0; return; }
+  const from = o.tilt || 0, t0 = performance.now();
+  const step = t => {
+    const k = Math.min(1, (t - t0) / dur), e = -(Math.cos(Math.PI * k) - 1) / 2;
+    o.tilt = from + (target - from) * e; layout(o);
+    if (k < 1) o.traf = requestAnimationFrame(step);
+  };
+  o.traf = requestAnimationFrame(step);
+}
 function rotateTo(o, target, instant) {
   cancelAnimationFrame(o.raf);
   let d = ((target - o.pos) % o.n + o.n) % o.n; if (d > o.n / 2) d -= o.n;
   const from = o.pos, to = from + d;
-  if (instant || RM.matches || Math.abs(d) < 0.001) { o.pos = ((to % o.n) + o.n) % o.n; layout(o); return; }
+  if (instant || RM.matches || Math.abs(d) < 0.001) { o.pos = ((to % o.n) + o.n) % o.n; layout(o); if (o.tilt) setTilt(o, 0, 450); return; }
   const t0 = performance.now(), dur = 650 + 350 * Math.abs(d);
+  setTilt(o, 1, 250);
   const step = t => {
     const k = Math.min(1, (t - t0) / dur), e = -(Math.cos(Math.PI * k) - 1) / 2;
     o.pos = from + (to - from) * e; layout(o);
-    if (k < 1) o.raf = requestAnimationFrame(step); else { o.pos = ((to % o.n) + o.n) % o.n; layout(o); }
+    if (k < 1) o.raf = requestAnimationFrame(step); else { o.pos = ((to % o.n) + o.n) % o.n; layout(o); setTilt(o, 0, 450); }
   };
   o.raf = requestAnimationFrame(step);
 }
@@ -245,7 +257,8 @@ function layout(o) {
     x = Math.max(2, Math.min(W - w - 2, x)); y = Math.max(2, Math.min(H - h - 2, y));
     const front = j < 0.5 || j > o.n - 0.5, s = Math.sin(th);
     // 3D: cards nearer the front are larger; side cards turn to face outward; depth eases with the turn
-    const depth = (s + 1) / 2, sc = 0.88 + 0.12 * depth, ry = -Math.cos(th) * 34, rx = (0.5 - depth) * 24;
+    const tl = o.tilt || 0;   // tilt only while the ring moves: rotated text is soft, so cards settle flat and crisp at rest
+    const depth = (s + 1) / 2, sc = 0.88 + 0.12 * depth, ry = -Math.cos(th) * 34 * tl, rx = (0.5 - depth) * 24 * tl;
     c.style.transform = `translate(${x}px,${y}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc})`;
     c.style.zIndex = front ? 6 : (s > 0.1 ? 4 : 1);
     c.classList.toggle('front', front);
@@ -259,10 +272,10 @@ function drag(o) {
   o.stage.addEventListener('pointermove', e => {
     if (e.pointerId !== id) return; const dx = e.clientX - x0;
     if (!moved && Math.abs(dx) > 10) { moved = true; o.stage.setPointerCapture(id); cancelAnimationFrame(o.raf); }
-    if (moved) { o.pos = p0 - dx / (o.stage.clientWidth * 0.5); layout(o); }
+    if (moved) { if ((o.tilt || 0) < 1 && !o.tilting) { o.tilting = true; setTilt(o, 1, 200); } o.pos = p0 - dx / (o.stage.clientWidth * 0.5); layout(o); }
   });
   const end = e => {
-    if (e.pointerId !== id) return; id = null;
+    if (e.pointerId !== id) return; id = null; o.tilting = false;
     if (moved) { o.dragged = true; setTimeout(() => (o.dragged = false), 50); select(o, ((Math.round(o.pos) % o.n) + o.n) % o.n); }
   };
   o.stage.addEventListener('pointerup', end); o.stage.addEventListener('pointercancel', end);
