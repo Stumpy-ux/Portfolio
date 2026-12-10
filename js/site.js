@@ -2,6 +2,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const two = n => String(n).padStart(2, '0');
+const SS = 2;   // card supersampling factor; must match --k on .card in site.css
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const DESK = matchMedia('(min-width: 1200px)');
 const track = $('#main'), nav = $('#nav');
@@ -184,7 +185,8 @@ function rotateTo(o, target, instant) {
 }
 function slots(o, W, H, desk) {
   // fixed card sizes for this state, so the ring never changes shape mid-turn
-  const cw = Math.max(...o.cards.map(c => c.offsetWidth)), ch = Math.max(...o.cards.map(c => c.offsetHeight));
+  // cards are drawn at SS× size and scaled down (sharp text under 3D tilt), so divide their measured size by SS
+  const cw = Math.max(...o.cards.map(c => c.offsetWidth)) / SS, ch = Math.max(...o.cards.map(c => c.offsetHeight)) / SS;
   const devGap = 8 + cw * 0.04;   // extra clearance from the device: the 3D tilt pushes card edges outward
   const baseW = desk ? Math.min(380, W * 0.34) : Math.round(Math.min(150, Math.max(104, H * 0.26)));
   const ths = [...Array(o.n).keys()].map(j => (90 - j * 360 / o.n) * Math.PI / 180);
@@ -240,17 +242,15 @@ function layout(o) {
   o.cards.forEach((c, i) => {
     const j = ((i - o.pos) % o.n + o.n) % o.n;
     const th = (90 - j * 360 / o.n) * Math.PI / 180, r = rad(th);
-    const w = c.offsetWidth, h = c.offsetHeight;
+    const W2 = c.offsetWidth, H2 = c.offsetHeight, w = W2 / SS, h = H2 / SS;
     let x = cx + Rx * Math.cos(th) - w / 2, y = cy + r * Math.sin(th) - h / 2;
     x = Math.max(2, Math.min(W - w - 2, x)); y = Math.max(2, Math.min(H - h - 2, y));
     const front = j < 0.5 || j > o.n - 0.5, s = Math.sin(th);
-    // 3D: cards nearer the front are larger; side cards turn to face outward; depth eases with the turn
-    // Angled cards drawn with flat (2D) maths: a true 3D rotation makes the browser resample the text and it goes soft.
-    // Turning is faked with a narrower width plus a slant; leaning back with a shorter height. Text stays sharp.
-    const depth = (s + 1) / 2, sc = 0.88 + 0.12 * depth;
-    const turn = -Math.cos(th) * 34 * Math.PI / 180, lean = (0.5 - depth) * 24 * Math.PI / 180;
-    const sx = Math.cos(turn), sy = Math.cos(lean), skew = -Math.sin(turn) * 14;
-    c.style.transform = `translate(${x}px,${y}px) skewY(${skew}deg) scale(${sc * sx},${sc * sy})`;
+    // 3D: cards nearer the front are larger; side cards angle in toward the device; back cards lean away.
+    // Each card is laid out at SS× size and scaled down inside the 3D transform, so the browser renders its
+    // text at high resolution before tilting it; at 1× the tilted text came out soft.
+    const depth = (s + 1) / 2, sc = 0.88 + 0.12 * depth, ry = -Math.cos(th) * 34, rx = (0.5 - depth) * 24;
+    c.style.transform = `translate(${x - (W2 - w) / 2}px,${y - (H2 - h) / 2}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc / SS})`;
     c.style.zIndex = front ? 6 : (s > 0.1 ? 4 : 1);
     c.classList.toggle('front', front);
     c.style.background = front ? '' : (s < 0 ? 'var(--far)' : 'var(--near)');
