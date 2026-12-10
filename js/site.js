@@ -61,7 +61,9 @@ function screenHTML(sc) {
     const c = site.cv;
     return `<div class="cv wrap"><span class="crumb">${esc(sc.crumb)}</span><h2>${esc(c.heading)}</h2>
       <div class="ents">${c.entries.map(e => `<div class="ent"><span class="w">${esc(e.when.toUpperCase())}</span><h3>${esc(e.role)}</h3><p>${esc(e.text)}</p></div>`).join('')}</div>
-      ${c.pdf ? `<a class="cta" href="${esc(c.pdf)}">Download CV (PDF)</a>` : `<span class="cta" aria-disabled="true">Download CV (PDF)</span><p class="todo">Mock-up: the PDF is still to be added.</p>`}</div>`;
+      <div class="cvbtns"><button class="cta" type="button" id="cvRead">Read full CV</button>
+      ${c.pdf ? `<a class="cta2" href="${esc(c.pdf)}" download>Download PDF</a>` : `<span class="cta2" aria-disabled="true">Download PDF</span>`}</div>
+      ${c.pdf ? '' : '<p class="todo">Mock-up: the PDF is still to be added.</p>'}</div>`;
   }
   if (sc.id === 'contact') {
     const c = site.contact;
@@ -140,6 +142,7 @@ track.addEventListener('wheel', e => {
 }, { passive: false });
 document.addEventListener('keydown', e => {
   if (!$('#viewer').hidden) { if (e.key === 'Escape') closeViewer(); return; }
+  if (!cvv.hidden) { if (e.key === 'Escape') closeCV(); return; }
   if (!$('#textv').hidden) { if (e.key === 'Escape') closeText(); return; }
   if (e.key === 'Escape') { const o = orbits.find(o => o.open); if (o) setOpen(o, false, true); return; }
   if (e.target.closest('.stage') || e.target.closest('.sheet')) return;
@@ -398,6 +401,33 @@ async function switchVersion(mode) {
 vToggle.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) switchVersion(b.dataset.m); });
 
 /* ---------- text version ---------- */
+/* ---------- full CV, readable on screen (same content as the PDF; the cards on the CV screen are the teaser) ---------- */
+const cvv = $('#cvv');
+function buildCV() {
+  const c = site.cv, f = c.full;
+  // c.full = { name, line, sections: [{ heading, items: [{ title, meta, text, bullets: [] }] }] }
+  // Until the full CV is added, the three CV entries stand in, with a note.
+  const sections = f ? f.sections : [{ heading: 'Experience', items: c.entries.map(e => ({ title: e.role, meta: e.when, text: e.text })) }];
+  $('#cvvIn').innerHTML = `<header><h2 id="cvvTitle">${esc((f && f.name) || site.name)}</h2>
+      <p class="cvv-line">${esc((f && f.line) || site.tagline)}</p></header>
+    ${f ? '' : '<p class="todo">Mock-up: the full CV is being finalised. These entries stand in until it is added.</p>'}
+    ${sections.map(sec => `<section><h3>${esc(sec.heading)}</h3>${sec.items.map(it => `<div class="cvv-item">
+      ${it.title ? `<h4>${esc(it.title)}</h4>` : ''}${it.meta ? `<p class="cvv-meta">${esc(it.meta)}</p>` : ''}
+      ${it.text ? `<p>${esc(it.text)}</p>` : ''}${it.bullets ? `<ul>${it.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}</div>`).join('')}</section>`).join('')}`;
+  $('#cvvDl').innerHTML = c.pdf ? `<a class="pill" href="${esc(c.pdf)}" download>Download PDF</a>` : '<span class="pill" aria-disabled="true">Download PDF</span>';
+}
+function openCV() {
+  buildCV(); cvv.hidden = false; cvv.scrollTop = 0; $('#cvvBack').focus();
+  if (!RM.matches) cvv.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.85,.25,1)' });
+}
+function closeCV() {
+  const done = () => { cvv.hidden = true; const b = $('#cvRead'); if (b) b.focus({ preventScroll: true }); };
+  if (RM.matches) return done();
+  cvv.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(24px)' }], { duration: 260, easing: 'ease-in' }).onfinish = done;
+}
+$('#cvvBack').addEventListener('click', closeCV);
+document.addEventListener('click', e => { if (e.target.closest('#cvRead')) openCV(); });
+
 const textv = $('#textv');
 /* Project facts (role, team, skills, tools, when): a bar on desktop, a tap-to-open "Project details" on phones. */
 function factItems(f) { return f.map(x => `<div><dt>${esc(x.label)}</dt><dd>${esc(x.value)}</dd></div>`).join(''); }
