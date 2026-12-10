@@ -249,7 +249,7 @@ function layout(o) {
     // Turning is faked with a narrower width plus a slant; leaning back with a shorter height. Text stays sharp.
     const depth = (s + 1) / 2, sc = 0.88 + 0.12 * depth;
     const turn = -Math.cos(th) * 34 * Math.PI / 180, lean = (0.5 - depth) * 24 * Math.PI / 180;
-    const sx = Math.cos(turn), sy = Math.cos(lean), skew = Math.sin(turn) * 14;
+    const sx = Math.cos(turn), sy = Math.cos(lean), skew = -Math.sin(turn) * 14;
     c.style.transform = `translate(${x}px,${y}px) skewY(${skew}deg) scale(${sc * sx},${sc * sy})`;
     c.style.zIndex = front ? 6 : (s > 0.1 ? 4 : 1);
     c.classList.toggle('front', front);
