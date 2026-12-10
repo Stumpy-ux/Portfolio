@@ -2,6 +2,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const two = n => String(n).padStart(2, '0');
+const SS = 2;   // card supersampling factor; must match --k on .card in site.css
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const DESK = matchMedia('(min-width: 1200px)');
 const track = $('#main'), nav = $('#nav');
@@ -169,34 +170,23 @@ function select(o, i, instant) {
   updateDevice(o); fillSheet(o);
   o.cards.forEach((c, j) => c.setAttribute('aria-pressed', j === i ? 'true' : 'false'));
 }
-function setTilt(o, target, dur) {
-  cancelAnimationFrame(o.traf);
-  if (RM.matches) { o.tilt = 0; return; }
-  const from = o.tilt || 0, t0 = performance.now();
-  const step = t => {
-    const k = Math.min(1, (t - t0) / dur), e = -(Math.cos(Math.PI * k) - 1) / 2;
-    o.tilt = from + (target - from) * e; layout(o);
-    if (k < 1) o.traf = requestAnimationFrame(step);
-  };
-  o.traf = requestAnimationFrame(step);
-}
 function rotateTo(o, target, instant) {
   cancelAnimationFrame(o.raf);
   let d = ((target - o.pos) % o.n + o.n) % o.n; if (d > o.n / 2) d -= o.n;
   const from = o.pos, to = from + d;
-  if (instant || RM.matches || Math.abs(d) < 0.001) { o.pos = ((to % o.n) + o.n) % o.n; layout(o); if (o.tilt) setTilt(o, 0, 450); return; }
+  if (instant || RM.matches || Math.abs(d) < 0.001) { o.pos = ((to % o.n) + o.n) % o.n; layout(o); return; }
   const t0 = performance.now(), dur = 650 + 350 * Math.abs(d);
-  setTilt(o, 1, 250);
   const step = t => {
     const k = Math.min(1, (t - t0) / dur), e = -(Math.cos(Math.PI * k) - 1) / 2;
     o.pos = from + (to - from) * e; layout(o);
-    if (k < 1) o.raf = requestAnimationFrame(step); else { o.pos = ((to % o.n) + o.n) % o.n; layout(o); setTilt(o, 0, 450); }
+    if (k < 1) o.raf = requestAnimationFrame(step); else { o.pos = ((to % o.n) + o.n) % o.n; layout(o); }
   };
   o.raf = requestAnimationFrame(step);
 }
 function slots(o, W, H, desk) {
   // fixed card sizes for this state, so the ring never changes shape mid-turn
-  const cw = Math.max(...o.cards.map(c => c.offsetWidth)), ch = Math.max(...o.cards.map(c => c.offsetHeight));
+  // cards are drawn at SS× size and scaled down (sharp text under 3D tilt), so divide their measured size by SS
+  const cw = Math.max(...o.cards.map(c => c.offsetWidth)) / SS, ch = Math.max(...o.cards.map(c => c.offsetHeight)) / SS;
   const devGap = 8 + cw * 0.04;   // extra clearance from the device: the 3D tilt pushes card edges outward
   const baseW = desk ? Math.min(380, W * 0.34) : Math.round(Math.min(150, Math.max(104, H * 0.26)));
   const ths = [...Array(o.n).keys()].map(j => (90 - j * 360 / o.n) * Math.PI / 180);
@@ -252,14 +242,15 @@ function layout(o) {
   o.cards.forEach((c, i) => {
     const j = ((i - o.pos) % o.n + o.n) % o.n;
     const th = (90 - j * 360 / o.n) * Math.PI / 180, r = rad(th);
-    const w = c.offsetWidth, h = c.offsetHeight;
+    const W2 = c.offsetWidth, H2 = c.offsetHeight, w = W2 / SS, h = H2 / SS;
     let x = cx + Rx * Math.cos(th) - w / 2, y = cy + r * Math.sin(th) - h / 2;
     x = Math.max(2, Math.min(W - w - 2, x)); y = Math.max(2, Math.min(H - h - 2, y));
     const front = j < 0.5 || j > o.n - 0.5, s = Math.sin(th);
-    // 3D: cards nearer the front are larger; side cards turn to face outward; depth eases with the turn
-    const tl = o.tilt || 0;   // tilt only while the ring moves: rotated text is soft, so cards settle flat and crisp at rest
-    const depth = (s + 1) / 2, sc = 0.88 + 0.12 * depth, ry = -Math.cos(th) * 34 * tl, rx = (0.5 - depth) * 24 * tl;
-    c.style.transform = `translate(${x}px,${y}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc})`;
+    // 3D: cards nearer the front are larger; side cards angle in toward the device; back cards lean away.
+    // Each card is laid out at SS× size and scaled down inside the 3D transform, so the browser renders its
+    // text at high resolution before tilting it; at 1× the tilted text came out soft.
+    const depth = (s + 1) / 2, sc = 0.88 + 0.12 * depth, ry = -Math.cos(th) * 34, rx = (0.5 - depth) * 24;
+    c.style.transform = `translate(${x - (W2 - w) / 2}px,${y - (H2 - h) / 2}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc / SS})`;
     c.style.zIndex = front ? 6 : (s > 0.1 ? 4 : 1);
     c.classList.toggle('front', front);
     c.style.background = front ? '' : (s < 0 ? 'var(--far)' : 'var(--near)');
@@ -272,10 +263,10 @@ function drag(o) {
   o.stage.addEventListener('pointermove', e => {
     if (e.pointerId !== id) return; const dx = e.clientX - x0;
     if (!moved && Math.abs(dx) > 10) { moved = true; o.stage.setPointerCapture(id); cancelAnimationFrame(o.raf); }
-    if (moved) { if ((o.tilt || 0) < 1 && !o.tilting) { o.tilting = true; setTilt(o, 1, 200); } o.pos = p0 - dx / (o.stage.clientWidth * 0.5); layout(o); }
+    if (moved) { o.pos = p0 - dx / (o.stage.clientWidth * 0.5); layout(o); }
   });
   const end = e => {
-    if (e.pointerId !== id) return; id = null; o.tilting = false;
+    if (e.pointerId !== id) return; id = null;
     if (moved) { o.dragged = true; setTimeout(() => (o.dragged = false), 50); select(o, ((Math.round(o.pos) % o.n) + o.n) % o.n); }
   };
   o.stage.addEventListener('pointerup', end); o.stage.addEventListener('pointercancel', end);
