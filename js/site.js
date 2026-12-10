@@ -245,8 +245,12 @@ function layout(o) {
     x = Math.max(2, Math.min(W - w - 2, x)); y = Math.max(2, Math.min(H - h - 2, y));
     const front = j < 0.5 || j > o.n - 0.5, s = Math.sin(th);
     // 3D: cards nearer the front are larger; side cards turn to face outward; depth eases with the turn
-    const depth = (s + 1) / 2, sc = 0.88 + 0.12 * depth, ry = -Math.cos(th) * 34, rx = (0.5 - depth) * 24;
-    c.style.transform = `translate(${x}px,${y}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc})`;
+    // Angled cards drawn with flat (2D) maths: a true 3D rotation makes the browser resample the text and it goes soft.
+    // Turning is faked with a narrower width plus a slant; leaning back with a shorter height. Text stays sharp.
+    const depth = (s + 1) / 2, sc = 0.88 + 0.12 * depth;
+    const turn = -Math.cos(th) * 34 * Math.PI / 180, lean = (0.5 - depth) * 24 * Math.PI / 180;
+    const sx = Math.cos(turn), sy = Math.cos(lean), skew = Math.sin(turn) * 14;
+    c.style.transform = `translate(${x}px,${y}px) skewY(${skew}deg) scale(${sc * sx},${sc * sy})`;
     c.style.zIndex = front ? 6 : (s > 0.1 ? 4 : 1);
     c.classList.toggle('front', front);
     c.style.background = front ? '' : (s < 0 ? 'var(--far)' : 'var(--near)');
