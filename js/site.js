@@ -251,7 +251,7 @@ function layout(o) {
     // 3D: cards nearer the front are larger; side cards angle in toward the device; back cards lean away.
     // Each card is laid out at SS× size and scaled down inside the 3D transform, so the browser renders its
     // text at high resolution before tilting it; at 1× the tilted text came out soft.
-    const depth = (s + 1) / 2, sc = 0.88 + 0.12 * depth, ry = -Math.cos(th) * 34, rx = (0.5 - depth) * 24;
+    const depth = (s + 1) / 2, sc = 0.88 + 0.12 * depth, ry = -Math.cos(th) * 34, rx = s < 0 ? -s * 12 : 0;   // only the back cards lean away; the front card sits square
     c.style.transform = `translate(${x - (W2 - w) / 2}px,${y - (H2 - h) / 2}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc / SS})`;
     c.style.zIndex = front ? 6 : (s > 0.1 ? 4 : 1);
     c.classList.toggle('front', front);
