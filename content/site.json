@@ -35,5 +35,13 @@
     "line": "Waikato-based. Open to Business Analysis, UX and Business Improvement work.",
     "linkedin": "https://www.linkedin.com/in/iainodonnell-cdx/",
     "email": ""
+  },
+  "built_with": {
+    "short": "Designed in Figma and directed by me. Code and copy drafted with Claude (Anthropic’s AI) and edited by me.",
+    "full": "I designed this site in Figma and directed the build: the structure, interactions, content and accessibility standards. The code and copy were drafted with Claude, an AI assistant, working to my specification. I edited the copy, and reviewed and tested each change."
+  },
+  "coming_soon": {
+    "heading": "Coming soon",
+    "line": "Case study 2 is in progress: The Chorganiser, an app I built from the ground up to solve a problem in my own home."
   }
 }

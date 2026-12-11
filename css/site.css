@@ -77,9 +77,10 @@ html[data-theme="paper"] .theme .sun,html:not([data-theme="paper"]) .theme .moon
 .pf[open] summary{border-bottom:1px solid var(--line)}
 .tfacts{margin:8px 0}.tfacts div{margin:2px 0}.tfacts dt{display:inline;font-weight:700}.tfacts dt::after{content:": "}.tfacts dd{display:inline;margin:0}
 @media (min-width:1200px){
-  .facts-bar{display:grid;grid-template-columns:auto auto minmax(0,2fr) auto auto;margin-top:12px;border:1px solid var(--line);border-radius:12px;max-width:1100px}
-  .facts-bar div,.facts-bar div:nth-child(even){border-top:0;border-left:1px solid var(--line)}
-  .facts-bar div:first-child{border-left:0}
+  /* desktop facts: boxes that wrap, kept within the space left of the detail panel so nothing hides behind it */
+  .facts-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;max-width:min(1100px,calc(100% - 580px))}
+  .facts-bar div,.facts-bar div:nth-child(even){flex:1 1 auto;border:1px solid var(--line);border-radius:10px;padding:9px 14px}
+  .facts-bar div:nth-child(3){flex-basis:260px}
   .facts-bar div:last-child:nth-child(odd){grid-column:auto}
   .pf{display:none}
 }
@@ -225,3 +226,8 @@ html:not([data-theme="paper"]) .card[data-depth="front"]{box-shadow:calc(6px*var
 .cvbtns button.cta{border:0;font:inherit;font-weight:600;cursor:pointer;text-align:left}
 .cvbtns .cta2[aria-disabled="true"]{opacity:1;color:var(--grey)}
 html[data-theme="paper"] .cta2{border:2px solid #0B0B0B}
+.contact .built{margin-top:28px;font-size:14px;line-height:1.45;color:var(--grey);max-width:46ch}
+
+/* theme change: a slow cross-fade between dark and paper */
+html.theme-fade::view-transition-old(root),html.theme-fade::view-transition-new(root){animation-duration:.75s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+html.theming *,html.theming *::before,html.theming *::after{transition:background-color .75s ease,color .75s ease,border-color .75s ease,box-shadow .75s ease,fill .75s ease!important}
