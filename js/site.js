@@ -48,7 +48,7 @@ function screenHTML(sc) {
       <div><span class="crumb">${esc(sc.crumb)}</span><h2>${esc(p.title)}</h2>${p.for ? `<p class="for">${esc(p.for)}</p>` : ''}
       ${p.facts ? `<dl class="facts facts-bar">${factItems(p.facts)}</dl>
       <details class="pf"><summary>Project details</summary><dl class="facts">${factItems(p.facts)}</dl></details>` : `<p class="meta">${esc(p.team)} · ${esc(p.dates)}</p>`}
-      <p class="help"><span class="m">Tap a card to explore.</span><span class="d">Select a card to explore.</span></p></div>
+      <div class="cue"><p class="help"><span class="m">Tap a card to explore.</span><span class="d">Select a card to explore.</span></p><p class="disc-top">${esc(p.disclaimer)}</p></div></div>
       <div class="stage" role="group" aria-label="${esc(p.title)} stages">
         ${p.stages.map((s, j) => `<button class="card" type="button" data-i="${j}" aria-label="Stage ${two(j + 1)}: ${esc(s.sheet_title)}"><span class="n">${two(j + 1)}</span><span class="t">${esc(s.card_title)}</span><span class="x">${esc(s.teaser)}</span></button>`).join('')}
         <button class="dev" type="button"></button><span class="base" hidden></span>

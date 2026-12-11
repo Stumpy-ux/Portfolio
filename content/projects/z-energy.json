@@ -32,11 +32,15 @@
   "stages": [
     {
       "card_title": "Problem",
-      "sheet_title": "Problem",
+      "sheet_title": "Defining the problem",
       "teaser": "Persona and problem statement, built strictly from the brief.",
-      "lead": "The brief described customers frustrated by Z’s station locator. The first task was to define the problem precisely enough that design and development could be held to it.",
-      "body": "In building the proto-persona, I drew only on what the client brief supported, deliberately omitting age, location, vehicle and device because the brief gave no basis for them. Each team member drafted a problem statement, and I consolidated them into one that addressed all four pain points: price visibility, service filtering, comparison and mobile use.",
+      "lead": "Customers found Z’s station locator frustrating. Comparing prices meant checking several sites or phoning stations, and on a phone the pages had to be zoomed in and out just to select anything, which made planning a trip slow. The project set out to redesign the locator and fuel price pages so that people could compare stations along their route by price and services, and plan a fuel stop as easily on a phone as on a desktop. The first task was to define the problem precisely enough that design and development could be held to it.",
+      "body": "In building the persona, I drew only on what the client brief supported, deliberately omitting age, location, vehicle and device because the brief gave no basis for them. Each team member drafted a problem statement, and I consolidated them into one that addressed all four pain points: price visibility, service filtering, comparison and mobile use.",
       "rows": [
+        {
+          "label": "Persona",
+          "text": "Alex, a road trip enthusiast and freelance photographer who travels across New Zealand, uses Z’s website to find stations and check fuel prices along the way. Alex’s goal is to choose which Z station to stop at on a route, based on its location and fuel prices."
+        },
         {
           "label": "Statement",
           "text": "Planning where to stop for fuel should be easy, but for travellers like Alex it isn’t. Prices, locations and services can’t be seen or compared together, filters aren’t intuitive, and the site is cramped on a phone, which complicates their trip planning."
@@ -47,36 +51,36 @@
         }
       ],
       "centre": null,
-      "text_version": "In building the proto-persona, I drew only on what the brief supported. I then consolidated the team’s problem statements into one addressing price visibility, service filtering, comparison and mobile use."
+      "text_version": "In building the persona, I drew only on what the brief supported. I then consolidated the team’s problem statements into one addressing price visibility, service filtering, comparison and mobile use."
     },
     {
       "card_title": "Layout",
-      "sheet_title": "Layout",
+      "sheet_title": "Settling the layout",
       "teaser": "Layout and card pattern, carried through to the final design.",
-      "lead": "Each of us produced a lo‑fi home page. Working alongside a teammate, I selected the strongest elements from all four to carry forward.",
-      "body": "My card pattern carried through to the final design. Its thick borders made it into the first hi‑fi before being lightened to take weight off the screen.",
+      "lead": "Each of us drafted a rough layout of the home page. Working alongside a teammate, I selected the strongest elements from all four to carry forward.",
+      "body": "My card pattern carried through to the final design. Its thick borders made it into the first full-colour version before being lightened to take weight off the screen.",
       "rows": [
         {
           "label": "Carried through",
-          "text": "Whole-card tap targets, with an icon and chevron to show where each card leads."
+          "text": "The whole card can be tapped, with an icon and an arrow to show where each card leads."
         }
       ],
       "centre": {
-        "name": "lo‑fi home page",
+        "name": "early home page layout",
         "mobile": {
           "src": "02-lofi-mobile.webp",
-          "alt": "Lo‑fi wireframe of the Z Energy home page, with large card links to core services."
+          "alt": "Early wireframe of the Z Energy home page, with large card links to core services."
         },
         "desktop": {
           "src": "02-lofi-desktop.webp",
-          "alt": "Lo‑fi desktop wireframe of the Z Energy home page."
+          "alt": "Early desktop wireframe of the Z Energy home page."
         }
       },
-      "text_version": "Each of us produced a lo‑fi home page. Working alongside a teammate, I selected the strongest elements from all four, and my card pattern carried through to the final design."
+      "text_version": "Each of us drafted a rough layout of the home page. Working alongside a teammate, I selected the strongest elements from all four, and my card pattern carried through to the final design."
     },
     {
       "card_title": "Research",
-      "sheet_title": "Research",
+      "sheet_title": "Planning what to test",
       "teaser": "A research plan built on testable hypotheses.",
       "lead": "Before testing, we needed to know what a pass or a fail would look like.",
       "body": "In leading the research plan, I framed ten testable hypotheses and traced each to a pain point in the problem statement, a customer quote and a test task. The plan ran to five revisions, each recorded with its rationale.",
@@ -99,9 +103,9 @@
     },
     {
       "card_title": "Testing",
-      "sheet_title": "Testing",
-      "teaser": "Three sessions, three design changes, each traceable to a finding.",
-      "lead": "We tested a clickable Figma prototype with three users, measuring effort per task with Customer Effort Score and overall usability with the System Usability Scale.",
+      "sheet_title": "Watching people use it",
+      "teaser": "Three sessions, each design change traceable to a finding.",
+      "lead": "We tested a clickable Figma prototype with three users, each completing four tasks from finding a station to changing a requirement. All three finished every task without help, rating the tasks 6.7 out of 7 for ease and the design 95 out of 100 for usability, though scripted tasks and testers recruited through team contacts are likely to have lifted those scores.",
       "body": "Having facilitated one of the sessions, I compiled the findings. Changes were then prioritised by how many testers raised each issue.",
       "rows": [
         {
@@ -115,17 +119,21 @@
         {
           "label": "Finding → change",
           "text": "Testers inferred active filters from the results rather than the controls. Active filters now show as removable chips, with a clear-all option."
+        },
+        {
+          "label": "Finding → change",
+          "text": "Asked how they usually find fuel, all three described looking on the go rather than planning ahead, and did most of their searching from the map. The map stayed the main view, with the distance options kept easy to change."
         }
       ],
       "centre": {
-        "name": "tested lo‑fi Journey Hub",
+        "name": "tested Journey Hub wireframe",
         "mobile": {
           "src": "04-testing-mobile.webp",
-          "alt": "Tested lo‑fi Journey Hub screen, with search, location button and service cards."
+          "alt": "Tested wireframe of the Journey Hub screen, with search, location button and service cards."
         },
         "desktop": {
           "src": "04-testing-desktop.webp",
-          "alt": "Tested lo‑fi desktop Journey Hub."
+          "alt": "Tested desktop wireframe of the Journey Hub."
         }
       },
       "text_version": "We tested a clickable prototype with three users. Having facilitated one session, I compiled the findings, and each design change traces back to one of them."
@@ -134,12 +142,16 @@
       "card_title": "Final design",
       "sheet_title": "Final design & handover",
       "teaser": "Final design in Z’s style guide, handed over with a cheat sheet.",
-      "lead": "The high-fidelity design applied the findings within Z’s existing style guide, for mobile and desktop.",
-      "body": "In response to the search finding, I composed the home page hero and applied colour to the Journey Hub and main mobile screens. Filter and lowest-price behaviour was captured in a one-page cheat sheet the developers could build from directly. For the handover, I organised the session and its pre-read, then supported developer questions over the following weekend.",
+      "lead": "The final design applied the findings within Z’s existing style guide, for mobile and desktop.",
+      "body": "In response to the search finding, I composed the home page hero and applied colour to the Journey Hub, the station search home page, and the main mobile screens. Filter and lowest-price behaviour was captured in a one-page cheat sheet the developers could build from directly. For the handover, I organised the session and its pre-read, then supported developer questions over the following weekend.",
       "rows": [
         {
           "label": "Accessibility",
           "text": "Darker greys, bold text on orange, 44 px map pins and no information carried by colour alone."
+        },
+        {
+          "label": "Live prices",
+          "text": "Z publishes no live fuel prices, so the build used a small set of made-up prices labelled as examples. To stay within the Fair Trading Act 1986, “Cheapest” appears only on the genuinely lowest price."
         },
         {
           "label": "Handover",
@@ -147,7 +159,7 @@
         },
         {
           "label": "Next step",
-          "text": "Retest the changed screens against the original tasks to confirm each fix resolved the issue it was made for."
+          "text": "Retest the changed screens against the original tasks to confirm each fix resolved the issue it was made for, and test with people who plan their trips ahead of time."
         }
       ],
       "centre": {
