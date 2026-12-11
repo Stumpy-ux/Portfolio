@@ -97,6 +97,13 @@ html[data-theme="paper"] .theme .sun,html:not([data-theme="paper"]) .theme .moon
 .stage.tween .card,.stage.tween .dev,.stage.tween .base{transition:transform .45s ease,left .45s ease,top .45s ease,width .45s ease,height .45s ease}
 @media (min-width:1200px){.stage{margin:0}}
 .disc{font-size:14px;color:var(--grey);border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
+/* desktop: the disclaimer sits on the hint's line, in the space beside it, so it takes no height from the ring */
+.disc-top{display:none}
+@media (min-width:1200px){
+  .cue{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:24px;max-width:min(1100px,calc(100% - 580px))}
+  .disc-top{display:block;margin-top:10px;font-size:14px;color:var(--grey)}
+  .cs .disc{display:none}
+}
 .card{--k:2;position:absolute;left:0;top:0;width:calc(118px*var(--k));padding:calc(10px*var(--k)) calc(12px*var(--k));border:0;border-radius:calc(12px*var(--k));background:var(--near);color:var(--cardink);text-align:left;cursor:pointer;will-change:transform}
 .card .n{display:block;font-size:calc(15px*var(--k));color:var(--cardsub)}
 .card .t{display:block;font:400 calc(20px*var(--k))/1.2 var(--fd)}
