@@ -137,7 +137,7 @@ html[data-theme="paper"] .theme .sun,html:not([data-theme="paper"]) .theme .moon
 .viewer{position:fixed;inset:0;background:var(--bg);z-index:40;display:flex;flex-direction:column}
 .viewer[hidden],.textv[hidden]{display:none}
 .vbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.vlabel{font-size:13px;color:var(--grey);text-align:right}
+.vlabel{font-size:16px;font-weight:600;line-height:1.35;color:var(--ink,#fff);text-align:right}
 .toggle{display:flex;gap:8px}
 .vscroll{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:16px 0 40px}
 .vframe{position:relative;flex:none;width:min(390px,100%)}
