@@ -225,3 +225,4 @@ html:not([data-theme="paper"]) .card[data-depth="front"]{box-shadow:calc(6px*var
 .cvbtns button.cta{border:0;font:inherit;font-weight:600;cursor:pointer;text-align:left}
 .cvbtns .cta2[aria-disabled="true"]{opacity:1;color:var(--grey)}
 html[data-theme="paper"] .cta2{border:2px solid #0B0B0B}
+.contact .built{margin-top:28px;font-size:14px;line-height:1.45;color:var(--grey);max-width:46ch}

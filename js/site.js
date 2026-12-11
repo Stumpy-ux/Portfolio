@@ -71,7 +71,8 @@ function screenHTML(sc) {
     return `<div class="contact wrap"><img class="portrait" src="${esc(site.portrait.src)}" alt="">
       <span class="crumb">${esc(sc.crumb)}</span><h2>${esc(c.heading)}</h2><p class="lede">${esc(c.line)}</p>
       <div class="links">${link('LinkedIn profile', c.linkedin, 'cta')}${link('Email', c.email ? 'mailto:' + c.email : '', 'cta2')}</div>
-      ${c.email ? `<p class="todo">${esc(c.email)}</p>` : ''}${!c.linkedin && !c.email ? '<p class="todo">Mock-up: links still to be added.</p>' : !c.email ? '<p class="todo">Mock-up: email still to be added.</p>' : !c.linkedin ? '<p class="todo">Mock-up: LinkedIn still to be added.</p>' : ''}</div>`;
+      ${c.email ? `<p class="todo">${esc(c.email)}</p>` : ''}${!c.linkedin && !c.email ? '<p class="todo">Mock-up: links still to be added.</p>' : !c.email ? '<p class="todo">Mock-up: email still to be added.</p>' : !c.linkedin ? '<p class="todo">Mock-up: LinkedIn still to be added.</p>' : ''}
+      ${site.built_with ? `<p class="built">${esc(site.built_with.short)}</p>` : ''}</div>`;
   }
   return '';
 }
@@ -440,7 +441,8 @@ function buildText() {
     <section><span class="crumb">${esc(k('cv').crumb)}</span><h2>CV</h2>${site.cv.entries.map(e => `<p><strong>${esc(e.role)}</strong> (${esc(e.when)}). ${esc(e.text)}</p>`).join('<br>')}</section>
     <section><span class="crumb">${esc(k('contact').crumb)}</span><h2>Contact</h2><p>${esc(site.contact.line)}</p>
       <div class="links">${site.contact.linkedin ? `<a class="pill" href="${esc(site.contact.linkedin)}">LinkedIn profile →</a>` : '<span class="pill" aria-disabled="true">LinkedIn profile →</span>'}
-      ${site.contact.email ? `<a class="pill" href="mailto:${esc(site.contact.email)}">Email →</a>` : '<span class="pill" aria-disabled="true">Email →</span>'}</div></section>`;
+      ${site.contact.email ? `<a class="pill" href="mailto:${esc(site.contact.email)}">Email →</a>` : '<span class="pill" aria-disabled="true">Email →</span>'}</div></section>
+    ${site.built_with ? `<section><h2>How this site was built</h2><p>${esc(site.built_with.full)}</p></section>` : ''}`;
   $('#tBack').addEventListener('click', closeText);
 }
 function openText() { textv.hidden = false; textv.scrollTop = 0; $('#tBack').focus(); }
