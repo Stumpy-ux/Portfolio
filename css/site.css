@@ -139,7 +139,8 @@ html[data-theme="paper"] .theme .sun,html:not([data-theme="paper"]) .theme .moon
 @media (min-width:1200px){
   .cs{padding:24px 32px 8px}
   .cs h2{font-size:40px}
-  .cs{min-height:100%}
+  /* clip the sliding panel and turning cards to the case study, or they stretch the page's scroll area on every frame of a turn */
+  .cs{min-height:100%;overflow:hidden;overflow:clip}
   .stage{flex:1 0 360px;height:auto;margin:0}
   .sheet{display:block;position:absolute;left:auto;right:24px;top:24px;bottom:16px;width:520px;max-width:none;margin:0;overflow-y:auto;transform:translateX(110%);transition:transform .45s ease;animation:none}
   .cs.open .sheet{transform:none;animation:none}
