@@ -34,7 +34,7 @@
       "card_title": "Problem",
       "sheet_title": "Problem",
       "teaser": "Persona and problem statement, built strictly from the brief.",
-      "lead": "The brief described customers frustrated by Z’s station locator. The first task was to define the problem precisely enough that design and development could be held to it.",
+      "lead": "Customers found Z’s station locator frustrating. The project set out to redesign it so that people could compare nearby stations by price and services, and plan a fuel stop as easily on a phone as on a desktop. The first task was to define the problem precisely enough that design and development could be held to it.",
       "body": "In building the proto-persona, I drew only on what the client brief supported, deliberately omitting age, location, vehicle and device because the brief gave no basis for them. Each team member drafted a problem statement, and I consolidated them into one that addressed all four pain points: price visibility, service filtering, comparison and mobile use.",
       "rows": [
         {
