@@ -227,3 +227,7 @@ html:not([data-theme="paper"]) .card[data-depth="front"]{box-shadow:calc(6px*var
 .cvbtns .cta2[aria-disabled="true"]{opacity:1;color:var(--grey)}
 html[data-theme="paper"] .cta2{border:2px solid #0B0B0B}
 .contact .built{margin-top:28px;font-size:14px;line-height:1.45;color:var(--grey);max-width:46ch}
+
+/* theme change: a slow cross-fade between dark and paper */
+html.theme-fade::view-transition-old(root),html.theme-fade::view-transition-new(root){animation-duration:.75s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+html.theming *,html.theming *::before,html.theming *::after{transition:background-color .75s ease,color .75s ease,border-color .75s ease,box-shadow .75s ease,fill .75s ease!important}

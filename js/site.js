@@ -23,7 +23,8 @@ async function boot() {
 function build() {
   screens = [{ id: 'home', s: '00', l: 'Home', crumb: '00 — Home' }];
   projects.forEach((p, i) => screens.push({ id: 'cs-' + p.slug, s: two(screens.length), l: p.nav, crumb: 'Case study ' + (i + 1), p, i }));
-  if (projects.length < 2) screens.push({ id: 'next', s: two(screens.length), l: 'Next', crumb: two(screens.length) + ' — Next project' });
+  // shown only while there is a single case study; disappears once the second is added
+  if (projects.length < 2) screens.push({ id: 'next', s: two(screens.length), l: 'Coming soon', crumb: two(screens.length) + ' — Case study 2' });
   screens.push({ id: 'cv', s: 'CV', l: 'CV', crumb: two(screens.length) + ' — CV' });
   screens.push({ id: 'contact', s: 'In', l: 'LinkedIn', crumb: two(screens.length) + ' — LinkedIn & contact' });
 
@@ -56,7 +57,7 @@ function screenHTML(sc) {
       <p class="disc">${esc(p.disclaimer)}</p>
     </div>`;
   }
-  if (sc.id === 'next') return `<div class="next"><span class="ring" aria-hidden="true"></span><span class="crumb">${esc(sc.crumb)}</span><p class="lede">The next project joins the orbit here.</p></div>`;
+  if (sc.id === 'next') { const n = site.coming_soon || {}; return `<div class="next"><span class="ring" aria-hidden="true"></span><span class="crumb">${esc(sc.crumb)}</span>${n.heading ? `<h2>${esc(n.heading)}</h2>` : ''}<p class="lede">${esc(n.line || 'The next case study is in progress.')}</p></div>`; }
   if (sc.id === 'cv') {
     const c = site.cv;
     return `<div class="cv wrap"><span class="crumb">${esc(sc.crumb)}</span><h2>${esc(c.heading)}</h2>
@@ -136,8 +137,17 @@ track.addEventListener('scroll', () => { clearTimeout(scrollT); scrollT = setTim
 let wheelLock = 0;
 track.addEventListener('wheel', e => {
   if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-  const scr = e.target.closest('.screen'); if (scr && scr.scrollHeight > scr.clientHeight + 4) return;
   if (e.target.closest('.sheet')) return;
+  // A screen taller than the window scrolls first. Once it is at the end (or the top, going back),
+  // a fresh wheel movement carries on to the next (or previous) screen.
+  const scr = e.target.closest('.screen');
+  if (scr && scr.scrollHeight > scr.clientHeight + 4) {
+    const atEnd = e.deltaY > 0 ? scr.scrollTop + scr.clientHeight >= scr.scrollHeight - 2 : scr.scrollTop <= 1;
+    if (!atEnd) { scr._edge = 0; return; }
+    const now = Date.now();
+    if (!scr._edge) { scr._edge = now; e.preventDefault(); return; }   // just arrived at the edge: pause here
+    if (now - scr._edge < 350) { scr._edge = now; e.preventDefault(); return; }   // same flick still running
+  }
   e.preventDefault(); const now = Date.now(); if (now < wheelLock) return; wheelLock = now + 1000;
   go(current() + (e.deltaY > 0 ? 1 : -1));
 }, { passive: false });
@@ -459,10 +469,24 @@ function setTheme(t, save) {
   if (save) { try { localStorage.setItem('theme', t); } catch (e) {} }
 }
 setTheme(document.documentElement.dataset.theme || 'dark', false);
-themeBtn.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'paper' ? 'dark' : 'paper', true));
+/* Fade between themes instead of snapping (like a dimmer, not the big light). */
+function fadeTheme(t, save) {
+  if (RM.matches) return setTheme(t, save);
+  if (document.startViewTransition) {
+    document.documentElement.classList.add('theme-fade');
+    const vt = document.startViewTransition(() => setTheme(t, save));
+    vt.finished.finally(() => document.documentElement.classList.remove('theme-fade'));
+    return;
+  }
+  // older browsers: let colours ease for the length of the fade
+  document.documentElement.classList.add('theming');
+  setTheme(t, save);
+  setTimeout(() => document.documentElement.classList.remove('theming'), 800);
+}
+themeBtn.addEventListener('click', () => fadeTheme(document.documentElement.dataset.theme === 'paper' ? 'dark' : 'paper', true));
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {
   let saved = null; try { saved = localStorage.getItem('theme'); } catch (x) {}
-  if (!saved) setTheme(e.matches ? 'paper' : 'dark', false);
+  if (!saved) fadeTheme(e.matches ? 'paper' : 'dark', false);
 });
 
 boot();
