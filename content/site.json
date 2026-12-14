@@ -11,22 +11,22 @@
   ],
   "cv": {
     "heading": "Operations professional moving into Business Analysis and UX",
-    "pdf": "",
+    "pdf": "cv/Iain-ODonnell-CV.pdf",
     "entries": [
       {
         "when": "2023 – now",
         "role": "CDX Consultants",
-        "text": "On-site process diagnostics for dairy and food manufacturers, working the line alongside the teams who run it. Each assessment tests what the floor reports against plant data to find where capability, yield and stability are really lost, then hands the accountable team prioritised, practical fixes. A UX Design and Business Analysis Diploma, completing March 2027, takes that same discipline into digital products and the people who use them."
+        "text": "On-site process diagnostics for dairy and food manufacturers, working the line alongside the teams who run it. Each assessment tests what the floor reports against plant data to find where capability, yield and stability are really lost, then hands the accountable team prioritised, practical fixes. Diploma study in UX design and business analysis, completing March 2027, takes that same discipline into digital products and the people who use them."
       },
       {
         "when": "2014 – 2023",
         "role": "Process Projects Manager, Fonterra Lichfield",
-        "text": "Nine years on the cheese plant’s leadership team, accountable for the Dry Salt operation end to end, turning out up to 205 tonnes a day. Every improvement project, root cause investigation and automation change ran through this role, along with the food safety and customer audits. Over the same years, its cheeses took gold at home and abroad."
+        "text": "Nine years on the cheese plant’s leadership team, accountable for the Dry Salt operation end to end, turning out up to 205 tonnes a day. Every improvement project, root cause investigation and automation change ran through this role, along with the food safety and customer audits. Over the same years, its cheeses won repeatedly at the New Zealand Cheese Awards and earned recognition overseas."
       },
       {
         "when": "1988 – 2014",
         "role": "Construction and dairy processing",
-        "text": "Apprentice through to project manager and contracts supervisor on insulated panel builds across the UK and New Zealand, from freezers, cool stores, food processing plants and abattoirs to architectural EPS cladding on major public buildings. Entered dairy manufacturing in 2007, gaining operational experience across packing, cheese, casein and powder production."
+        "text": "Apprentice through to project manager and contracts supervisor on insulated panel builds across the UK and New Zealand, from freezers, cool stores, food processing plants and abattoirs to architectural EPS cladding on major public buildings. Entered dairy manufacturing in 2007, rising to senior operator across cheese, casein and powder production."
       }
     ]
   },
@@ -34,7 +34,7 @@
     "heading": "Let’s talk",
     "line": "Waikato-based. Open to Business Analysis, UX and Business Improvement work.",
     "linkedin": "https://www.linkedin.com/in/iainodonnell-cdx/",
-    "email": ""
+    "email": "Iain.ODonne11@outlook.com"
   },
   "built_with": {
     "short": "Designed in Figma and directed by me. Code and copy drafted with Claude (Anthropic’s AI) and edited by me.",
