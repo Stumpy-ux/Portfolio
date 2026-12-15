@@ -252,3 +252,23 @@ html.theming *,html.theming *::before,html.theming *::after{transition:backgroun
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .screen h1[tabindex="-1"]:focus,.screen h2[tabindex="-1"]:focus{outline:none}
 .vscroll:focus-visible{outline:3px solid var(--red,#D4231B);outline-offset:-3px}
+
+/* "more below" cue: a soft fade at the foot of any scrolling area while there is more to read; gone at the end.
+   Works by lightness, not colour. Screen readers are unaffected (they read the whole area). */
+.screen,.sheet,.cvv,.textv{--fade:var(--bg)}
+.sheet{--fade:var(--card)}
+.screen::after,.sheet::after,.cvv::after,.textv::after{content:"";display:block;position:sticky;bottom:0;height:110px;margin-top:-110px;pointer-events:none;
+  background:linear-gradient(to bottom,transparent,var(--fade) 70%);opacity:0;transition:opacity .25s ease}
+.screen.more::after,.sheet.more::after,.cvv.more::after,.textv.more::after{opacity:1}
+.viewer::after{content:"";position:absolute;left:0;right:0;bottom:0;height:110px;pointer-events:none;background:linear-gradient(to bottom,transparent,var(--bg) 70%);opacity:0;transition:opacity .25s ease;z-index:3}
+.viewer.more::after{opacity:1}
+@media (prefers-reduced-motion:reduce){.screen::after,.sheet::after,.cvv::after,.textv::after,.viewer::after{transition:none}}
+/* desktop screens only scroll on short laptops, where a fade would sit over the ring; the detail panel keeps its own fade */
+@media (min-width:1200px){.screen.more::after{opacity:0}}
+/* sticky elements stop at the padding edge; pull the fade down to the true bottom of the area */
+.screen::after{bottom:-24px}
+.sheet::after{bottom:-22px}
+/* keep the fade above the detail card, which sits on its own layer */
+.screen::after{z-index:20}
+.bar-r,.tbar{display:flex;align-items:center;gap:10px}
+.tbar{justify-content:space-between}
