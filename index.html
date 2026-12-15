@@ -29,7 +29,7 @@ if(t!=='paper'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches
 document.documentElement.dataset.theme=t;
 var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='paper'?'#F4F2ED':'#0B0B0B';})();
 </script>
-<link rel="stylesheet" href="css/site.css?v=20261215134916">
+<link rel="stylesheet" href="css/site.css?v=20261215135051">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -61,7 +61,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='pap
 </div>
 
 <div class="cvv" id="cvv" role="dialog" aria-modal="true" aria-labelledby="cvvTitle" hidden>
-  <div class="cvv-bar"><button class="pill" type="button" id="cvvBack">← Back</button><span class="cvv-dl" id="cvvDl"></span></div>
+  <div class="cvv-bar"><button class="pill" type="button" id="cvvBack">← Back</button><span class="bar-r"><span class="theme-slot"></span><span class="cvv-dl" id="cvvDl"></span></span></div>
   <article class="cvv-in" id="cvvIn"></article>
 </div>
 
@@ -70,6 +70,6 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='pap
 </div>
 
 <noscript><p class="nojs">This portfolio needs JavaScript for its interactive layout.</p></noscript>
-<script src="js/site.js?v=20261215134916"></script>
+<script src="js/site.js?v=20261215135051"></script>
 </body>
 </html>

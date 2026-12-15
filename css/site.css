@@ -270,3 +270,5 @@ html.theming *,html.theming *::before,html.theming *::after{transition:backgroun
 .sheet::after{bottom:-22px}
 /* keep the fade above the detail card, which sits on its own layer */
 .screen::after{z-index:20}
+.bar-r,.tbar{display:flex;align-items:center;gap:10px}
+.tbar{justify-content:space-between}

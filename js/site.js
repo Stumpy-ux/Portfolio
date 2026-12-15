@@ -470,7 +470,7 @@ const textv = $('#textv');
 function factItems(f) { return f.map(x => `<div><dt>${esc(x.label)}</dt><dd>${esc(x.value)}</dd></div>`).join(''); }
 function buildText() {
   const k = id => screens.find(s => s.id === id);
-  $('#textvIn').innerHTML = `<button class="pill" type="button" id="tBack">← Back</button>
+  $('#textvIn').innerHTML = `<div class="tbar"><button class="pill" type="button" id="tBack">← Back</button><span class="theme-slot"></span></div>
     <section><span class="crumb">00 — Home</span><h2>${esc(site.name)}</h2><p class="small">${esc(site.tagline)}</p><p>${esc(site.intro)}</p></section>
     ${projects.map((p, i) => `<section><span class="crumb">Case study ${i + 1}</span><h2>${esc(p.title)}</h2>${p.for ? `<p>${esc(p.for)}</p>` : ''}${p.facts ? `<dl class="tfacts">${factItems(p.facts)}</dl>` : ''}<p class="small">${esc(p.disclaimer)}</p>
       ${p.stages.map((s, j) => `<h3>${two(j + 1)} ${esc(s.sheet_title)}</h3><p>${esc(s.text_version)}</p>`).join('')}</section>`).join('')}
@@ -480,6 +480,7 @@ function buildText() {
       ${site.contact.email ? `<a class="pill" href="mailto:${esc(site.contact.email)}">Email →</a>` : '<span class="pill" aria-disabled="true">Email →</span>'}</div></section>
     ${site.built_with ? `<section><h2>How this site was built</h2><p>${esc(site.built_with.full)}</p></section>` : ''}`;
   $('#tBack').addEventListener('click', closeText);
+  fillThemeSlots();
 }
 function openText() { textv.hidden = false; textv.scrollTop = 0; $('#tBack').focus(); }
 function closeText() { textv.hidden = true; $('#textBtn').focus(); }
@@ -487,14 +488,23 @@ $('#textBtn').addEventListener('click', openText);
 
 /* Theme toggle: dark ⇄ paper. Saved per device; otherwise follows the device setting. */
 const themeBtn = $('#themeBtn');
+// the same switch also sits in the full CV and Text version bars, so the theme can be changed without leaving them
+function fillThemeSlots() {
+  document.querySelectorAll('.theme-slot:empty').forEach(slot => {
+    const b = themeBtn.cloneNode(true); b.removeAttribute('id'); slot.appendChild(b);
+    b.addEventListener('click', () => fadeTheme(document.documentElement.dataset.theme === 'paper' ? 'dark' : 'paper', true));
+  });
+  document.querySelectorAll('.theme').forEach(b => b.setAttribute('aria-pressed', document.documentElement.dataset.theme === 'paper'));
+}
 function setTheme(t, save) {
   document.documentElement.dataset.theme = t;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = t === 'paper' ? '#F4F2ED' : '#0B0B0B';
-  themeBtn.setAttribute('aria-pressed', t === 'paper');
+  document.querySelectorAll('.theme').forEach(b => b.setAttribute('aria-pressed', t === 'paper'));
   if (save) { try { localStorage.setItem('theme', t); } catch (e) {} }
 }
 setTheme(document.documentElement.dataset.theme || 'dark', false);
+fillThemeSlots();
 /* Fade between themes instead of snapping (like a dimmer, not the big light). */
 function fadeTheme(t, save) {
   if (RM.matches) return setTheme(t, save);
