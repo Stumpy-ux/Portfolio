@@ -29,8 +29,10 @@ function build() {
   screens.push({ id: 'contact', s: 'In', l: 'LinkedIn', crumb: two(screens.length) + ' — LinkedIn & contact' });
 
   track.innerHTML = screens.map(sc => `<section class="screen" id="${sc.id}" aria-label="${esc(sc.l)}">${screenHTML(sc)}</section>`).join('');
+  // screen reader support: each screen's heading can take focus when that screen is chosen, and a quiet live region says where you are
+  track.querySelectorAll('.screen').forEach(scr => { const h = scr.querySelector('h1, h2'); if (h) h.tabIndex = -1; });
   nav.innerHTML = `<button class="pill" type="button" data-go="prev" aria-label="Previous screen">←</button>` +
-    screens.map((sc, k) => `<button class="pill" type="button" data-go="${k}" aria-label="${esc(sc.l)}"><span class="s">${esc(sc.s)}</span><span class="l">${esc(sc.l)}</span></button>`).join('') +
+    screens.map((sc, k) => `<button class="pill" type="button" data-go="${k}" aria-label="${esc(sc.l === sc.s ? sc.l : sc.s + ', ' + sc.l)}"><span class="s">${esc(sc.s)}</span><span class="l">${esc(sc.l)}</span></button>`).join('') +
     `<button class="pill" type="button" data-go="next" aria-label="Next screen">→</button>`;
   orbits = [...document.querySelectorAll('.cs')].map(el => setupOrbit(el, projects[+el.dataset.p]));
   setActive(0);
@@ -50,10 +52,10 @@ function screenHTML(sc) {
       <details class="pf"><summary>Project details</summary><dl class="facts">${factItems(p.facts)}</dl></details>` : `<p class="meta">${esc(p.team)} · ${esc(p.dates)}</p>`}
       <div class="cue"><p class="help"><span class="m">Tap a card to explore.</span><span class="d">Select a card to explore.</span></p><p class="disc-top">${esc(p.disclaimer)}</p></div></div>
       <div class="stage" role="group" aria-label="${esc(p.title)} stages">
-        ${p.stages.map((s, j) => `<button class="card" type="button" data-i="${j}" aria-label="Stage ${two(j + 1)}: ${esc(s.sheet_title)}"><span class="n">${two(j + 1)}</span><span class="t">${esc(s.card_title)}</span><span class="x">${esc(s.teaser)}</span></button>`).join('')}
+        ${p.stages.map((s, j) => `<button class="card" type="button" data-i="${j}" aria-expanded="false" aria-controls="sheet-${sc.i}"><span class="sr-only">Stage </span><span class="n">${two(j + 1)}</span><span class="sr-only">, </span><span class="t">${esc(s.card_title)}</span><span class="sr-only">. </span><span class="x">${esc(s.teaser)}</span></button>`).join('')}
         <button class="dev" type="button"></button><span class="base" hidden></span>
       </div>
-      <aside class="sheet" aria-label="Stage detail" inert></aside>
+      <aside class="sheet" id="sheet-${sc.i}" aria-label="Stage detail" inert></aside>
       <p class="disc">${esc(p.disclaimer)}</p>
     </div>`;
   }
@@ -117,10 +119,25 @@ function go(k) {
       el.style.opacity = S.op * (q > .7 ? 1 - (q - .7) / .3 : 1);
     });
     if (p < 1) navRaf = requestAnimationFrame(step);
-    else { track.style.scrollSnapType = ''; track.style.scrollBehavior = ''; wipe.hidden = true; }
+    else { track.style.scrollSnapType = ''; track.style.scrollBehavior = ''; wipe.hidden = true; navRaf_active = false; }
   };
-  navRaf = requestAnimationFrame(step);
+  navRaf_active = true; navRaf = requestAnimationFrame(step);
 }
+const baseTitle = document.title;
+let announced = -1;
+function announce(k, focusHeading) {
+  const sc = screens[k]; if (!sc) return;
+  document.title = k === 0 ? baseTitle : `${sc.l} · ${baseTitle}`;
+  if (announced !== k) { $('#srStatus').textContent = `${sc.l}, screen ${k + 1} of ${screens.length}`; announced = k; }
+  if (focusHeading) { const h = track.children[k].querySelector('h1, h2'); if (h) h.focus({ preventScroll: true }); }
+}
+// Tab or a screen reader moving into a screen that is off to the side brings that screen into view
+track.addEventListener('focusin', e => {
+  const scr = e.target.closest('.screen'); if (!scr) return;
+  const k = [...track.children].indexOf(scr);
+  if (k !== current() && !navRaf_active) { go(k); announce(k, false); }
+});
+let navRaf_active = false;
 function setActive(k) {
   nav.querySelectorAll('[data-go]').forEach(b => {
     if (!/^\d+$/.test(b.dataset.go)) return;
@@ -130,7 +147,10 @@ function setActive(k) {
 nav.addEventListener('click', e => {
   const b = e.target.closest('[data-go]'); if (!b) return;
   const g = b.dataset.go, k = current();
-  go(g === 'prev' ? k - 1 : g === 'next' ? k + 1 : +g);
+  const t = Math.max(0, Math.min(screens.length - 1, g === 'prev' ? k - 1 : g === 'next' ? k + 1 : +g));
+  go(t);
+  // a named screen button takes you to that screen's heading; the arrows keep your place on the arrow
+  announce(t, g !== 'prev' && g !== 'next');
 });
 let scrollT;
 track.addEventListener('scroll', () => { clearTimeout(scrollT); scrollT = setTimeout(() => setActive(current()), 80); });
@@ -149,7 +169,8 @@ track.addEventListener('wheel', e => {
     if (now - scr._edge < 350) { scr._edge = now; e.preventDefault(); return; }   // same flick still running
   }
   e.preventDefault(); const now = Date.now(); if (now < wheelLock) return; wheelLock = now + 1000;
-  go(current() + (e.deltaY > 0 ? 1 : -1));
+  const t = Math.max(0, Math.min(screens.length - 1, current() + (e.deltaY > 0 ? 1 : -1)));
+  go(t); announce(t, false);
 }, { passive: false });
 document.addEventListener('keydown', e => {
   if (!$('#viewer').hidden) { if (e.key === 'Escape') closeViewer(); return; }
@@ -157,8 +178,10 @@ document.addEventListener('keydown', e => {
   if (!$('#textv').hidden) { if (e.key === 'Escape') closeText(); return; }
   if (e.key === 'Escape') { const o = orbits.find(o => o.open); if (o) setOpen(o, false, true); return; }
   if (e.target.closest('.stage') || e.target.closest('.sheet')) return;
-  if (e.key === 'ArrowRight') go(current() + 1);
-  if (e.key === 'ArrowLeft') go(current() - 1);
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    const t = Math.max(0, Math.min(screens.length - 1, current() + (e.key === 'ArrowRight' ? 1 : -1)));
+    go(t); announce(t, false);
+  }
 });
 
 /* ---------- orbit ---------- */
@@ -294,11 +317,11 @@ function updateDevice(o) {
   if (c) {
     const v = desk && c.desktop ? c.desktop : c.mobile;
     o.dev.innerHTML = `<img src="projects/${esc(o.p.slug)}/${esc(v.src)}" alt="">`;
-    o.dev.classList.add('real'); o.dev.disabled = false;
+    o.dev.classList.add('real'); o.dev.disabled = false; o.dev.removeAttribute('aria-hidden');
     o.dev.setAttribute('aria-label', `Open the ${c.name} full size`);
   } else {
     o.dev.innerHTML = `<span class="mark" aria-hidden="true"><b>${two(o.sel + 1)}</b><span>${esc(s.card_title)}</span></span>`;
-    o.dev.classList.remove('real'); o.dev.disabled = true; o.dev.removeAttribute('aria-label');
+    o.dev.classList.remove('real'); o.dev.disabled = true; o.dev.removeAttribute('aria-label'); o.dev.setAttribute('aria-hidden', 'true');
   }
 }
 function fillSheet(o) {
@@ -318,6 +341,7 @@ function scrollScreen(scr, top) {
 }
 function setOpen(o, v, focus) {
   o.open = v; o.el.classList.toggle('open', v); o.sheet.inert = !v;
+  o.cards.forEach((c, i) => c.setAttribute('aria-expanded', String(v && i === o.sel)));
   const scr = o.el.closest('.screen');
   if (DESK.matches) {
     // the ring keeps its size and glides sideways to make room for the panel
@@ -385,7 +409,7 @@ function closeViewer() {
   const done = () => { viewer.hidden = true; vScroll.scrollTop = 0; o.dev.focus({ preventScroll: true }); vState = null; };
   if (RM.matches) return done();
   o.dev.style.visibility = 'hidden';
-  flip(o, true, () => { done(); o.dev.style.visibility = ''; });
+  flip(o, true, () => { o.dev.style.visibility = ''; done(); });
 }
 $('#vBack').addEventListener('click', closeViewer);
 /* Desktop ⇄ Mobile: the page eases to its new width while the old design fades out and the new one fades in. */
