@@ -35,6 +35,8 @@ function build() {
     screens.map((sc, k) => `<button class="pill" type="button" data-go="${k}" aria-label="${esc(sc.l === sc.s ? sc.l : sc.s + ', ' + sc.l)}"><span class="s">${esc(sc.s)}</span><span class="l">${esc(sc.l)}</span></button>`).join('') +
     `<button class="pill" type="button" data-go="next" aria-label="Next screen">→</button>`;
   orbits = [...document.querySelectorAll('.cs')].map(el => setupOrbit(el, projects[+el.dataset.p]));
+  track.querySelectorAll('.screen').forEach(scr => watchMore(scr));
+  orbits.forEach(o => watchMore(o.sheet));
   setActive(0);
   buildText();
 }
@@ -515,3 +517,14 @@ matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {
 
 boot();
 }
+
+/* ---------- "more below" cue: marks a scrolling area while there is more to read below ---------- */
+function watchMore(el, target = el) {
+  const upd = () => target.classList.toggle('more', el.scrollHeight - el.scrollTop - el.clientHeight > 8);
+  el.addEventListener('scroll', upd, { passive: true });
+  new ResizeObserver(upd).observe(el);
+  new MutationObserver(() => requestAnimationFrame(upd)).observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+  el.addEventListener('load', upd, true);   // images finishing loading change the height
+  upd();
+}
+watchMore(cvv); watchMore(textv); watchMore(vScroll, viewer);
