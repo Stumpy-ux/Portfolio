@@ -257,10 +257,10 @@ html.theming *,html.theming *::before,html.theming *::after{transition:backgroun
    Works by lightness, not colour. Screen readers are unaffected (they read the whole area). */
 .screen,.sheet,.cvv,.textv{--fade:var(--bg)}
 .sheet{--fade:var(--card)}
-.screen::after,.sheet::after,.cvv::after,.textv::after{content:"";display:block;position:sticky;bottom:0;height:56px;margin-top:-56px;pointer-events:none;
-  background:linear-gradient(to bottom,transparent,var(--fade) 85%);opacity:0;transition:opacity .25s ease}
+.screen::after,.sheet::after,.cvv::after,.textv::after{content:"";display:block;position:sticky;bottom:0;height:110px;margin-top:-110px;pointer-events:none;
+  background:linear-gradient(to bottom,transparent,var(--fade) 70%);opacity:0;transition:opacity .25s ease}
 .screen.more::after,.sheet.more::after,.cvv.more::after,.textv.more::after{opacity:1}
-.viewer::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;pointer-events:none;background:linear-gradient(to bottom,transparent,var(--bg) 85%);opacity:0;transition:opacity .25s ease;z-index:3}
+.viewer::after{content:"";position:absolute;left:0;right:0;bottom:0;height:110px;pointer-events:none;background:linear-gradient(to bottom,transparent,var(--bg) 70%);opacity:0;transition:opacity .25s ease;z-index:3}
 .viewer.more::after{opacity:1}
 @media (prefers-reduced-motion:reduce){.screen::after,.sheet::after,.cvv::after,.textv::after,.viewer::after{transition:none}}
 /* desktop screens only scroll on short laptops, where a fade would sit over the ring; the detail panel keeps its own fade */
@@ -268,3 +268,5 @@ html.theming *,html.theming *::before,html.theming *::after{transition:backgroun
 /* sticky elements stop at the padding edge; pull the fade down to the true bottom of the area */
 .screen::after{bottom:-24px}
 .sheet::after{bottom:-22px}
+/* keep the fade above the detail card, which sits on its own layer */
+.screen::after{z-index:20}
