@@ -28,7 +28,159 @@
         "role": "Construction and dairy processing",
         "text": "Apprentice through to project manager and contracts supervisor on insulated panel builds across the UK and New Zealand, from freezers, cool stores, food processing plants and abattoirs to architectural EPS cladding on major public buildings. Entered dairy manufacturing in 2007, rising to senior operator across cheese, casein and powder production."
       }
-    ]
+    ],
+    "full": {
+      "name": "Iain O’Donnell",
+      "line": "Arapuni, Waikato, New Zealand · New Zealand Citizen · Iain.ODonne11@outlook.com · linkedin.com/in/iainodonnell-cdx",
+      "sections": [
+        {
+          "heading": "Profile",
+          "items": [
+            {
+              "text": "Industrial and operational systems professional with 38 years of experience spanning industrial construction, business ownership, dairy manufacturing and consulting. My career has focused on understanding how complex operations work, identifying underlying problems and improving the systems, processes and decisions that determine performance."
+            },
+            {
+              "text": "Nine years on Fonterra Lichfield’s cheese plant leadership team gave me end-to-end accountability for the Dry Salt operation and for turning Fonterra’s strategic roadmap into plant-level action. My experience encompasses production management, process improvement, automation, quality, food safety and operational planning."
+            },
+            {
+              "text": "Through CDX Consultants, I continue to apply this practical experience to operational diagnostics and improvement. Formal study in Business Analysis and UX Design extends this capability into stakeholder research, requirements analysis, process mapping and digital product development."
+            }
+          ]
+        },
+        {
+          "heading": "Core skills",
+          "items": [
+            {
+              "bullets": [
+                "Business Analysis & Requirements Gathering",
+                "Stakeholder Engagement & Facilitation",
+                "Process Mapping & Improvement",
+                "Root Cause Analysis & Incident Investigation",
+                "Statistical Process Control & Data Analysis",
+                "Lean Six Sigma & Toyota Production System",
+                "Quality Systems, HACCP, RMP & FSSC 22000",
+                "Digital Product Development & AI Tools"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Key achievements",
+          "items": [
+            {
+              "bullets": [
+                "Led a full PLC upgrade and redesigned blockformer control logic using feed-forward control.",
+                "Developed and validated a predictive composition model with the company statistician, shortening the process feedback loop.",
+                "Contributed to 35 Gold Awards, 2 Champion Awards and 1 Champion Supreme Award at the New Zealand Cheese Awards.",
+                "Contributed to international award-winning products, including Mainland Epicure."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Professional experience",
+          "items": [
+            {
+              "title": "Director / Principal Consultant",
+              "meta": "CDX Consultants Ltd · 2023 – Present",
+              "text": "Process diagnostics consultant for dairy and food manufacturers.",
+              "bullets": [
+                "Conduct operational reviews and process diagnostics.",
+                "Analyse plant data and performance trends to identify constraints.",
+                "Deliver findings and prioritised improvement recommendations.",
+                "Develop procedures, risk assessments and operational improvement plans."
+              ]
+            },
+            {
+              "title": "Process Projects Manager",
+              "meta": "Fonterra Lichfield · 2014 – 2023",
+              "text": "Nine years on the cheese plant leadership team, accountable for the Dry Salt operation end to end. Production ranged from 149 to 205 tonnes daily across more than 50 SKUs and nine product families. Responsibility covered operational performance, production planning, process improvement, automation, quality, food safety and customer assurance.",
+              "bullets": [
+                "As part of the cheese leadership team, translated Fonterra’s strategic roadmap into plant-level plans and actions.",
+                "On-call site manager on a rotating roster, in charge of the whole Lichfield site after hours and at weekends.",
+                "Led improvement projects covering yield, quality, reliability and operational performance.",
+                "Managed production planning, milk allocation, product scheduling and maintenance coordination.",
+                "Led root cause investigations, corrective actions and automation improvements.",
+                "Managed HACCP, RMP, traceback reviews, FSSC 22000 requirements and customer audits."
+              ]
+            },
+            {
+              "title": "Dairy Manufacturing Operations",
+              "meta": "Fonterra Hautapu, Open Country Dairy, Fonterra Lichfield · 2007 – 2014",
+              "bullets": [
+                "Progressed from Advanced Process Operator to Senior Process Operator across cheese, casein, powder and brine cheese manufacturing.",
+                "Managed production systems, process control, product quality and operational performance.",
+                "Supported process improvement, problem-solving and Health & Safety activities."
+              ]
+            },
+            {
+              "title": "Earlier Career",
+              "meta": "1988 – 2007",
+              "text": "Insulation joiner apprenticeship in the UK, building food factories and abattoirs. In New Zealand, directed delivery of a MAF export-standard abattoir and quarantine facility, founded Insulated Building Specialists Ltd and supervised commercial projects for James Hardie Building Systems."
+            }
+          ]
+        },
+        {
+          "heading": "Education",
+          "items": [
+            {
+              "title": "Diploma in Digital Technology Development and Design (NZQA Level 5)",
+              "meta": "AI-Powered UX Designer & Business Analyst Pathway · Mission Ready HQ · Completing March 2027",
+              "text": "Business analysis (requirements and gap analysis), UX research and design (interviews, usability testing, personas, journey maps, Figma prototyping, design systems), front-end development (HTML, CSS, JavaScript) and Agile delivery. Includes the Certificate in Applied Digital Technology Product Solutions (NZQA Level 6): a 10-week mentored work placement, January – March 2027."
+            },
+            {
+              "title": "Mission Ready Projects",
+              "bullets": [
+                "Z Energy Station Locator – User research, usability testing and requirements analysis.",
+                "FixIT Community Reporting Platform – Analysis, design, testing and front-end implementation.",
+                "Turners Digital Insurance Experience – Stakeholder research and customer journey analysis."
+              ]
+            },
+            {
+              "title": "Diploma in Dairy Technology",
+              "meta": "Massey University · 2012 – 2014",
+              "text": "Awarded with Distinction.",
+              "bullets": [
+                "William Riddet Memorial Prize",
+                "Top Student Award"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Selected independent projects",
+          "items": [
+            {
+              "bullets": [
+                "Hybrid AI Analysis Systems – Development of analytical tools for incident investigation, governance, assurance and operational diagnostics.",
+                "The Chorganiser – Personal web application involving requirements gathering, solution design and AI-assisted development."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Professional training",
+          "items": [
+            {
+              "bullets": [
+                "FSSC 22000 Implementation (AsureQuality)",
+                "HACCP Principles, Unit Standard 18407 (Advancing Food Safety / NZITO)",
+                "Certificate in Food Safety (Wintec)",
+                "Industrial safety training (Fonterra): permit issuer and receiver, confined space, gas and atmospheric testing, HSNO approved handler"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "References",
+          "items": [
+            {
+              "text": "Available upon request."
+            }
+          ]
+        }
+      ]
+    }
   },
   "contact": {
     "heading": "Let’s talk",
