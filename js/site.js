@@ -509,9 +509,21 @@ fillThemeSlots();
 function fadeTheme(t, save) {
   if (RM.matches) return setTheme(t, save);
   if (document.startViewTransition) {
-    document.documentElement.classList.add('theme-fade');
+    const root = document.documentElement;
+    const field = camoField();
+    root.style.setProperty('--camo-mask', camoMask(field, 0));
+    root.classList.add('theme-fade');
     const vt = document.startViewTransition(() => setTheme(t, save));
-    vt.finished.finally(() => document.documentElement.classList.remove('theme-fade'));
+    // the new theme arrives through camo-shaped patches that spread and join until they cover the page
+    vt.ready.then(() => {
+      const t0 = performance.now(), D = 1600;
+      (function frame(now) {
+        const p = Math.min(1, (now - t0) / D);
+        root.style.setProperty('--camo-mask', camoMask(field, (1 - Math.cos(Math.PI * p)) / 2));
+        if (p < 1) requestAnimationFrame(frame);
+      })(t0);
+    });
+    vt.finished.finally(() => { root.classList.remove('theme-fade'); root.style.removeProperty('--camo-mask'); });
     return;
   }
   // older browsers: let colours ease for the length of the fade
@@ -538,3 +550,39 @@ function watchMore(el, target = el) {
   upd();
 }
 watchMore(cvv); watchMore(textv); watchMore(vScroll, viewer);
+
+/* ---------- camo reveal for the theme switch ---------- */
+// A small smooth noise field shaped like the camo; it is thresholded frame by frame and stretched over the page,
+// so the stretching softens the edges into blotches.
+function camoField() {
+  const w = 240, h = Math.max(90, Math.round(240 * innerHeight / innerWidth));
+  const layer = cells => {
+    const gw = cells, gh = Math.max(2, Math.round(cells * h / w));
+    const g = Array.from({ length: (gw + 2) * (gh + 2) }, Math.random);
+    const out = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const fx = x / w * gw, fy = y / h * gh, ix = fx | 0, iy = fy | 0;
+      const sx = (fx - ix) * (fx - ix) * (3 - 2 * (fx - ix)), sy = (fy - iy) * (fy - iy) * (3 - 2 * (fy - iy));
+      const at = (i, j) => g[(iy + j) * (gw + 2) + ix + i];
+      out[y * w + x] = (at(0, 0) * (1 - sx) + at(1, 0) * sx) * (1 - sy) + (at(0, 1) * (1 - sx) + at(1, 1) * sx) * sy;
+    }
+    return out;
+  };
+  const a = layer(5), b = layer(11), n = new Float32Array(w * h);
+  let lo = 1, hi = 0;
+  for (let i = 0; i < n.length; i++) { n[i] = a[i] * .7 + b[i] * .3; lo = Math.min(lo, n[i]); hi = Math.max(hi, n[i]); }
+  for (let i = 0; i < n.length; i++) n[i] = (n[i] - lo) / (hi - lo);
+  const sorted = Float32Array.from(n).sort();   // lets each frame cover an even share of the page
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  return { w, h, n, sorted, c, ctx: c.getContext('2d'), img: c.getContext('2d').createImageData(w, h) };
+}
+function camoMask(f, p) {
+  const k = Math.round((1 - p) * (f.sorted.length - 1)), e = .02, d = f.img.data;
+  const T = p <= 0 ? 1.1 : p >= 1 ? -0.1 : f.sorted[k];   // the share of the page shown grows in step with p
+  for (let i = 0; i < f.n.length; i++) {
+    const v = Math.min(1, Math.max(0, (f.n[i] - T + e) / (2 * e)));
+    d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 0; d[i * 4 + 3] = v * 255;
+  }
+  f.ctx.putImageData(f.img, 0, 0);
+  return `url(${f.c.toDataURL()})`;
+}
