@@ -245,8 +245,8 @@ html[data-theme="paper"] .cta2{border:2px solid #0B0B0B}
 .contact .built{margin-top:28px;font-size:14px;line-height:1.45;color:var(--grey);max-width:46ch}
 
 /* theme change: a slow cross-fade between dark and paper */
-html.theme-fade::view-transition-old(root),html.theme-fade::view-transition-new(root){animation-duration:.75s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
-html.theming *,html.theming *::before,html.theming *::after{transition:background-color .75s ease,color .75s ease,border-color .75s ease,box-shadow .75s ease,fill .75s ease!important}
+html.theme-fade::view-transition-old(root),html.theme-fade::view-transition-new(root){animation-duration:1.6s;animation-timing-function:cubic-bezier(.45,0,.25,1)}
+html.theming *,html.theming *::before,html.theming *::after{transition:background-color 1.6s ease,color 1.6s ease,border-color 1.6s ease,box-shadow 1.6s ease,fill 1.6s ease!important}
 
 /* screen reader only text; headings that take focus on a screen change show no box (they are not controls) */
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}

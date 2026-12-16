@@ -517,7 +517,7 @@ function fadeTheme(t, save) {
   // older browsers: let colours ease for the length of the fade
   document.documentElement.classList.add('theming');
   setTheme(t, save);
-  setTimeout(() => document.documentElement.classList.remove('theming'), 800);
+  setTimeout(() => document.documentElement.classList.remove('theming'), 1700);
 }
 themeBtn.addEventListener('click', () => fadeTheme(document.documentElement.dataset.theme === 'paper' ? 'dark' : 'paper', true));
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {
