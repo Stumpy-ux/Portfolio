@@ -273,4 +273,4 @@ html.theming *,html.theming *::before,html.theming *::after{transition:backgroun
 .bar-r,.tbar{display:flex;align-items:center;gap:10px}
 .tbar{justify-content:space-between}
 /* dark mode only: a very subtle black camo, so the black screens read as a surface rather than a void */
-html:not([data-theme="paper"]) body,html:not([data-theme="paper"]) .textv,html:not([data-theme="paper"]) .cvv{background-image:url(../img/camo.webp);background-size:900px 900px;background-attachment:fixed}
+html:not([data-theme="paper"]) body,html:not([data-theme="paper"]) .textv,html:not([data-theme="paper"]) .cvv{background-image:url(../img/camo.webp?v=20261217104743);background-size:900px 900px;background-attachment:fixed}
